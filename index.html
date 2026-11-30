@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CampusAssist — Maharashtra Admissions & Support Portal</title>
+    <title>CampusAssist — Mumbai & Pune Admissions Portal</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com">
@@ -40,85 +40,116 @@
     <script type="text/babel" data-type="module">
       import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18';
       import { createRoot } from 'https://esm.sh/react-dom@18/client';
-      import { Ticket, User, LogOut, Send, GraduationCap, Lock, Mail, Sparkles, Clock, CheckCircle, Menu, X, Eye, EyeOff, ShieldCheck, Phone, Headphones, AlertTriangle, Scale, ChevronLeft, ChevronDown, ChevronUp, MapPin, Calculator, Download, CircleDot, Kanban, Map as MapIcon, BarChart3, Plus, Trash2, Navigation, Search, FileCheck2, Upload, FileText, XCircle, BookOpen, HelpCircle, Building2, Award, IndianRupee, Briefcase } from 'https://esm.sh/lucide-react@0.292.0';
+      import { Ticket, User, LogOut, Send, GraduationCap, Lock, Mail, Clock, CheckCircle, Menu, X, Eye, EyeOff, ShieldCheck, Phone, Headphones, AlertTriangle, Scale, ChevronLeft, ChevronDown, ChevronUp, Download, CircleDot, Map as MapIcon, BarChart3, Trash2, Navigation, Search, FileCheck2, Upload, FileText, XCircle, BookOpen, HelpCircle, Building2, ArrowRight, Filter } from 'https://esm.sh/lucide-react@0.292.0';
 
       /* ============================================================================
-         HARDCODED Q&A SUGGESTIONS & ANSWERS (Zero APIs, Zero Chatbot)
+         CLEAN STRUCTURED Q&A SUGGESTIONS (Zero Markdown Asterisks, Zero Chatbot)
          ============================================================================ */
       const HARDCODED_QA_SUGGESTIONS = [
         {
           id: 'qa-1',
           category: 'Cutoffs & Admissions',
           question: 'What MHT-CET percentile is required for COEP Pune and VJTI Mumbai CSE?',
-          answer: '• **VJTI Mumbai (Computer Engineering):** 99.95 – 99.98 percentile (GOPENS CAP Round 1).
-• **COEP Technological University, Pune (CSE):** 99.84 – 99.90 percentile (GOPENS CAP Round 1).
-• **IT & E&TC Branches:** Typically range between 99.60 – 99.82 percentile at both institutes.
-• **Note:** Neither COEP nor VJTI has a Management Quota; 100% of seats are allotted strictly via State CET Cell CAP rounds.'
+          points: [
+            { label: 'VJTI Mumbai (Computer Engineering)', text: '99.95 – 99.98 percentile in GOPENS CAP Round 1.' },
+            { label: 'COEP Technological University, Pune (CSE)', text: '99.84 – 99.90 percentile in GOPENS CAP Round 1.' },
+            { label: 'IT & E&TC Branches', text: 'Typically range between 99.60 – 99.82 percentile at both institutes.' },
+            { label: 'Admission Policy', text: 'Neither COEP nor VJTI has a Management Quota; 100% of seats are allotted strictly via State CET Cell CAP rounds.' }
+          ]
         },
         {
           id: 'qa-2',
           category: 'Fees & ROI',
-          question: 'Which engineering colleges in Maharashtra offer the best Return on Investment (Low Fees + High Placements)?',
-          answer: '• **VJTI Mumbai:** Annual fee ~₹85,000 | Average package ₹13.5 LPA | Highest ₹57.0 LPA.
-• **ICT Mumbai:** Annual fee ~₹85,000 | Average package ₹9.0 LPA (Top Chemical & Pharma institute in India).
-• **Walchand College of Engineering (WCE Sangli):** Annual fee ~₹85,000 | Average package ₹9.5 LPA | Highest ₹43.0 LPA.
-• **PICT Pune:** Annual fee ~₹1,05,000 | Average package ₹12.0 LPA | Highest ₹48.0 LPA.
-• **COEP Pune:** Annual fee ~₹1,35,200 | Average package ₹12.0 LPA | Highest ₹87.0 LPA.'
+          question: 'Which engineering colleges in Mumbai & Pune offer the best Return on Investment?',
+          points: [
+            { label: 'VJTI Mumbai', text: 'Annual fee ~₹85,000 | Average package ₹13.5 LPA | Highest ₹57.0 LPA.' },
+            { label: 'ICT Mumbai', text: 'Annual fee ~₹85,000 | Average package ₹9.0 LPA (Top Chemical & Pharma institute in India).' },
+            { label: 'PICT Pune', text: 'Annual fee ~₹1,05,000 | Average package ₹12.0 LPA | Highest ₹48.0 LPA.' },
+            { label: 'COEP Pune', text: 'Annual fee ~₹1,35,200 | Average package ₹12.0 LPA | Highest ₹87.0 LPA.' },
+            { label: 'Sardar Patel College of Engineering (SPCE Mumbai)', text: 'Annual fee ~₹85,000 | Average package ₹7.2 LPA (Government-aided core branches).' }
+          ]
         },
         {
           id: 'qa-3',
           category: 'CAP Process',
           question: 'What documents are mandatory for Maharashtra CAP Round Verification?',
-          answer: '• **Academic Records:** 10th (SSC) Marksheet, 12th (HSC) Marksheet, and School/College Leaving Certificate (LC).
-• **Entrance Scorecard:** MHT-CET / JEE Main / NEET-UG Score Card.
-• **Domicile & Identity:** Maharashtra Domicile Certificate (or Birth Certificate / School LC mentioning birthplace in Maharashtra) and Government Photo ID.
-• **Category / Scholarship (if applicable):** Caste Certificate, Caste Validity Certificate, Non-Creamy Layer (NCL) Certificate (valid up to 31st March), EWS Certificate, or Income Certificate (for TFWS/EBC).'
+          points: [
+            { label: 'Academic Records', text: '10th (SSC) Marksheet, 12th (HSC) Marksheet, and School/College Leaving Certificate (LC).' },
+            { label: 'Entrance Scorecard', text: 'MHT-CET / JEE Main / NEET-UG Score Card.' },
+            { label: 'Domicile & Identity', text: 'Maharashtra Domicile Certificate (or Birth Certificate / School LC mentioning birthplace in Maharashtra) and Government Photo ID.' },
+            { label: 'Category & Scholarship', text: 'Caste Certificate, Caste Validity, Non-Creamy Layer (valid up to 31st March), EWS Certificate, or Income Certificate (for TFWS/EBC).' }
+          ]
         },
         {
           id: 'qa-4',
           category: 'Medical & Pharmacy',
-          question: 'What are the cutoffs and fees for Top Government Medical & Pharmacy colleges in Pune/Mumbai?',
-          answer: '• **B.J. Government Medical College (BJMC), Pune (MBBS):** Requires ~645+ marks in NEET-UG (State Quota Open). Annual fee is ~₹1,35,000 with a paid ₹18,000/month internship at Sassoon General Hospital.
-• **ICT Mumbai (B.Pharm):** Requires ~99.10+ percentile in MHT-CET (PCB/PCM). Annual fee is ~₹85,000.
-• **Bharati Vidyapeeth Poona College of Pharmacy (B.Pharm):** NIRF #34 ranked; requires ~94–97+ percentile in MHT-CET; annual fee ~₹1,65,000.'
+          question: 'What are the cutoffs and fees for Top Medical & Pharmacy colleges in Pune/Mumbai?',
+          points: [
+            { label: 'B.J. Government Medical College (BJMC Pune)', text: 'Requires ~645+ marks in NEET-UG (State Quota Open). Annual fee ~₹1,35,000 with an ₹18,000/month paid internship at Sassoon General Hospital.' },
+            { label: 'ICT Mumbai (B.Pharm)', text: 'Requires ~99.15+ percentile in MHT-CET (PCB/PCM). Annual fee ~₹85,000.' },
+            { label: 'Bharati Vidyapeeth Poona College of Pharmacy', text: 'NIRF #34 ranked; requires ~95–97%ile in MHT-CET; annual fee ~₹1,65,000.' },
+            { label: 'Dr. D. Y. Patil Institute of Pharmaceutical Sciences, Pimpri', text: 'NIRF #36 ranked; requires ~94.5–96.5%ile in MHT-CET; annual fee ~₹1,55,000.' }
+          ]
         },
         {
           id: 'qa-5',
           category: 'Pune vs Mumbai',
-          question: 'Should I choose PICT Pune or SPIT Mumbai for Computer/IT Engineering?',
-          answer: '• **SPIT Mumbai (Andheri West):** Higher average package (₹15.14 LPA, highest ₹61.55 LPA) and Mumbai corporate proximity, but higher fees (~₹1.98L/yr) and no on-campus hostel.
-• **PICT Pune (Dhankawadi):** Lower fees (~₹1.05L/yr), on-campus hostels available, and an intense competitive-coding culture with ₹12.0 LPA average package.
-• **Verdict:** Choose SPIT if you live in Mumbai or prioritize fintech/investment-bank placements; choose PICT for lower fees, hostel life, and core software product companies.'
+          question: 'Should I choose PICT Pune or SPIT Mumbai for Computer / IT Engineering?',
+          points: [
+            { label: 'SPIT Mumbai (Andheri West)', text: 'Higher average package (₹15.14 LPA, highest ₹61.55 LPA) and Mumbai fintech/corporate proximity, but higher fees (~₹1.98L/yr) and no on-campus hostel.' },
+            { label: 'PICT Pune (Dhankawadi)', text: 'Lower fees (~₹1.05L/yr), on-campus hostels available, and an intense competitive-coding culture with ₹12.0 LPA average package.' },
+            { label: 'Recommendation', text: 'Choose SPIT if you reside in Mumbai or target investment-banking/fintech roles; choose PICT for lower fees, hostel life, and core software product companies.' }
+          ]
         },
         {
           id: 'qa-6',
           category: 'Women-Only Colleges',
           question: 'What are the admission details for Cummins College of Engineering for Women, Pune?',
-          answer: '• **Location:** Karvenagar, Pune (Autonomous under SPPU, NAAC A).
-• **Cutoffs (MHT-CET LOPENS):** Computer Engineering ~98.40–98.90%ile | IT ~98.00%ile | E&TC ~96.50%ile.
-• **Placements:** Average ₹11.5 LPA | Highest ₹50.0 LPA (Top recruiters: Microsoft, Salesforce, Goldman Sachs, Cisco).
-• **Fees & Hostel:** ~₹1,94,000/year tuition; safe on-campus girls hostels available (~₹90,000/year).'
+          points: [
+            { label: 'Location & Status', text: 'Karvenagar, Pune — Autonomous under Savitribai Phule Pune University (NAAC A).' },
+            { label: 'MHT-CET Cutoffs (LOPENS)', text: 'Computer Engineering ~98.75%ile | IT ~98.10%ile | E&TC ~96.50%ile.' },
+            { label: 'Placements', text: 'Average ₹11.5 LPA | Highest ₹50.0 LPA (Top recruiters: Microsoft, Salesforce, Goldman Sachs, Cisco, Citi).' },
+            { label: 'Fees & Hostel', text: '₹1,94,000/year tuition; safe on-campus girls hostels available (~₹90,000/year).' }
+          ]
         },
         {
           id: 'qa-7',
           category: 'Scholarships & TFWS',
           question: 'How do TFWS (Tuition Fee Waiver Scheme) and MahaDBT EBC scholarships work?',
-          answer: '• **TFWS Seats:** 5% supernumerary seats in every CAP course for Maharashtra students whose family annual income is below ₹8 Lakhs. 100% of the tuition fee is waived (only development/exam fees apply), though cutoffs are ~0.3–0.8%ile higher than General Open.
-• **Rajarshi Chhatrapati Shahu Maharaj (EBC) Scheme:** General/Open/SEBC/EWS students with family income below ₹8 Lakhs admitted through CAP rounds receive a 50% tuition fee reimbursement via MahaDBT.'
+          points: [
+            { label: 'TFWS Supernumerary Seats', text: '5% extra seats in every CAP course for Maharashtra students whose family annual income is under ₹8 Lakhs. 100% of tuition fees are waived.' },
+            { label: 'Cutoff Difference', text: 'TFWS cutoffs are typically 0.3 to 0.8 percentile higher than the General Open cutoff.' },
+            { label: 'MahaDBT EBC Scheme', text: 'Open/SEBC/EWS students with family income below ₹8 Lakhs admitted via CAP rounds receive 50% tuition fee reimbursement.' }
+          ]
         },
         {
           id: 'qa-8',
-          category: 'National Institutes',
-          question: 'How do I get into IIT Bombay or VNIT Nagpur from Maharashtra?',
-          answer: '• **IIT Bombay (Powai, Mumbai):** Requires qualifying JEE Main + top ranks in JEE Advanced (CSE under AIR 65, Electrical under AIR 450) via JoSAA counselling.
-• **VNIT Nagpur:** Admission is through JEE Main rank via JoSAA/CSAB. Maharashtra students benefit from the 50% Home State (HS) quota (CSE closes around ~5,500 CRL rank).'
+          category: 'Navi Mumbai & Thane',
+          question: 'Which are the top engineering colleges in Navi Mumbai?',
+          points: [
+            { label: 'Fr. C. Rodrigues Institute of Technology (FCRIT Vashi)', text: 'Autonomous | CSE cutoff ~97.60%ile | Annual fee ₹1,48,000 | Avg package ₹6.8 LPA.' },
+            { label: 'SIES Graduate School of Technology (Nerul)', text: 'Autonomous | CSE cutoff ~95.80%ile | Annual fee ₹1,35,000 | Avg package ₹5.8 LPA.' },
+            { label: 'Ramrao Adik Institute of Technology (RAIT Nerul)', text: 'D. Y. Patil Deemed University | Avg package ₹6.5 LPA | Highest ₹30.0 LPA.' },
+            { label: 'Pillai College of Engineering (New Panvel)', text: 'Autonomous | CSE cutoff ~93.80%ile | Annual fee ₹1,36,000 | On-campus hostels available.' }
+          ]
+        },
+        {
+          id: 'qa-9',
+          category: 'Navi Mumbai & Thane',
+          question: 'Which are the best underrated & affordable colleges in Vashi, Navi Mumbai?',
+          points: [
+            { label: 'Karmaveer Bhaurao Patil (KBP) College, Vashi', text: 'NAAC A+ Autonomous | B.Sc IT/CS, Data Science, BAF & BMS at ₹4,590–₹22,390/year.' },
+            { label: 'ICLES Motilal Jhunjhunwala College, Vashi', text: 'NAAC A Govt-Aided | Full 3-year B.Sc IT/CS (~₹31,823 total) & B.Com (~₹28,223 total) — highest value-for-money in Navi Mumbai.' },
+            { label: 'Fr. Agnel Multipurpose Junior College, Vashi', text: 'Sector 9A | Top HSC Science (Computer Science / Electronics) & Commerce junior college (~₹43,440/year).' },
+            { label: "St. Mary's Multipurpose Junior College, Vashi", text: 'Sector 10A | Well-established HSC Science & Commerce junior college (~₹32,000–₹38,000/year).' }
+          ]
         }
       ];
 
       const CursorTrackingBackground = ({ isAuthScreen }) => {
         const videoRef = useRef(null);
+        const [trail, setTrail] = useState([]);
         const [mousePos, setMousePos] = useState({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-        const [smoothPos, setSmoothPos] = useState({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
 
         useEffect(() => {
           if (videoRef.current) {
@@ -129,55 +160,67 @@
         }, []);
 
         useEffect(() => {
-          const handleMouseMove = (e) => setMousePos({ x: e.clientX, y: e.clientY });
+          const handleMouseMove = (e) => {
+            const pt = { x: e.clientX, y: e.clientY, time: Date.now() };
+            setMousePos({ x: e.clientX, y: e.clientY });
+            setTrail(prev => [pt, ...prev.slice(0, 15)]); // Keep last 16 mouse positions for fluid trail
+          };
           window.addEventListener('mousemove', handleMouseMove);
           return () => window.removeEventListener('mousemove', handleMouseMove);
         }, []);
 
+        // Smooth interpolation loop for fluid physics trail
+        const [smoothTrail, setSmoothTrail] = useState([]);
         useEffect(() => {
           let animId;
           const loop = () => {
-            setSmoothPos((prev) => ({
-              x: prev.x + (mousePos.x - prev.x) * 0.08,
-              y: prev.y + (mousePos.y - prev.y) * 0.08
-            }));
+            setTrail(prev => prev.filter(p => Date.now() - p.time < 1200)); // fade out points older than 1.2s
             animId = requestAnimationFrame(loop);
           };
           animId = requestAnimationFrame(loop);
           return () => cancelAnimationFrame(animId);
-        }, [mousePos]);
+        }, []);
 
-        const subtleHue = Math.floor(((smoothPos.x / window.innerWidth) - 0.5) * 28);
-        const spotlightRadius = isAuthScreen ? '650px' : '500px';
+        // Build a smooth multi-stop radial gradient mask that follows the mouse path
+        const radius = isAuthScreen ? 280 : 200;
+        const maskStops = trail.length > 0
+          ? trail.map((p, idx) => {
+              const opacity = Math.max(0, 1 - (idx / trail.length));
+              const r = Math.max(40, radius * opacity);
+              return `radial-gradient(circle ${r}px at ${p.x}px ${p.y}px, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 60%, transparent 100%)`;
+            }).join(', ')
+          : `radial-gradient(circle ${radius}px at ${mousePos.x}px ${mousePos.y}px, rgba(0,0,0,0.95) 0%, transparent 100%)`;
+
+        const subtleHue = Math.floor(((mousePos.x / window.innerWidth) - 0.5) * 35);
 
         return (
           <div className="fixed inset-0 z-0 bg-appbg overflow-hidden pointer-events-none select-none">
             <div className="absolute inset-0 bg-[#021518]" />
             <video 
               ref={videoRef} autoPlay loop muted playsInline preload="auto"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-all duration-75"
               style={{
-                filter: `hue-rotate(${subtleHue}deg) saturate(0.85) brightness(0.7)`,
-                WebkitMaskImage: `radial-gradient(circle ${spotlightRadius} at ${smoothPos.x}px ${smoothPos.y}px, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.45) 55%, transparent 85%)`,
-                maskImage: `radial-gradient(circle ${spotlightRadius} at ${smoothPos.x}px ${smoothPos.y}px, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.45) 55%, transparent 85%)`
+                filter: `hue-rotate(${subtleHue}deg) saturate(1.1) brightness(0.8)`,
+                WebkitMaskImage: maskStops,
+                maskImage: maskStops
               }}
             >
-              <source src="video_4f21db.mp4" type="video/mp4" />
+              <source src="video_1.mp4" type="video/mp4" />
             </video>
             <div 
-              className="absolute w-[700px] h-[700px] rounded-full mix-blend-screen filter blur-[90px] opacity-30 pointer-events-none"
+              className="absolute w-[600px] h-[600px] rounded-full mix-blend-screen filter blur-[100px] opacity-40 pointer-events-none transition-transform duration-100 ease-out"
               style={{
-                background: 'radial-gradient(circle, rgba(7,163,178,0.7) 0%, rgba(98,223,214,0.3) 50%, transparent 75%)',
-                transform: `translate(${smoothPos.x - 350}px, ${smoothPos.y - 350}px)`
+                background: 'radial-gradient(circle, rgba(7,163,178,0.8) 0%, rgba(98,223,214,0.4) 50%, transparent 80%)',
+                transform: `translate(${mousePos.x - 300}px, ${mousePos.y - 300}px)`
               }}
             />
-            <div className="absolute inset-0 bg-radial from-transparent via-[#021518]/30 to-[#021518]/80 pointer-events-none" />
+            <div className="absolute inset-0 bg-radial from-transparent via-[#021518]/25 to-[#021518]/85 pointer-events-none" />
           </div>
         );
       };
 
       const GlassPanel = ({ children, className = '' }) => (
-        <div className={`bg-[#052328]/55 backdrop-blur-2xl border border-mint/15 shadow-[inset_0_1px_1px_rgba(217,236,199,0.08),0_20px_50px_rgba(0,0,0,0.7)] rounded-2xl ${className}`}>{children}</div>
+        <div className={`bg-[#052328]/60 backdrop-blur-2xl border border-mint/15 shadow-[inset_0_1px_1px_rgba(217,236,199,0.08),0_20px_50px_rgba(0,0,0,0.7)] rounded-2xl ${className}`}>{children}</div>
       );
 
       const CenteredAlertModal = ({ message, onConfirm }) => (
@@ -198,7 +241,7 @@
         return (
           <div className="relative group w-full">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40 group-focus-within:text-accent transition-colors" />
-            <input name={name} defaultValue={defaultValue} type={showPassword ? "text" : "password"} className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-12 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder={placeholder} required />
+            <input name={name} defaultValue={defaultValue} autoComplete="new-password" type={showPassword ? "text" : "password"} className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-12 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder={placeholder} required />
             <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-mint/40 hover:text-mint transition-colors cursor-pointer">
               {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
             </button>
@@ -208,16 +251,22 @@
 
       const AuthScreen = ({ onLogin }) => {
         const [activeSlide, setActiveSlide] = useState('login');
+        const [formResetKey, setFormResetKey] = useState(0);
         const [isSubmitting, setIsSubmitting] = useState(false);
         const [modalError, setModalError] = useState(null);
         const logoClickCountRef = useRef(0);
         const logoClickTimerRef = useRef(null);
 
+        const switchSlide = (target) => {
+          setActiveSlide(target);
+          setFormResetKey(k => k + 1);
+        };
+
         const handleLogoClick = () => {
           logoClickCountRef.current += 1;
           if (logoClickTimerRef.current) clearTimeout(logoClickTimerRef.current);
           logoClickTimerRef.current = setTimeout(() => { logoClickCountRef.current = 0; }, 1000);
-          if (logoClickCountRef.current >= 3) { setActiveSlide('admin'); logoClickCountRef.current = 0; }
+          if (logoClickCountRef.current >= 3) { switchSlide('admin'); logoClickCountRef.current = 0; }
         };
 
         const handleAuth = async (e, roleOverride) => {
@@ -233,10 +282,10 @@
             if (data.error) setModalError(data.error);
             else if (data.success && currentAction === 'login') onLogin(data.user);
             else if (data.success && currentAction === 'register') {
-              setActiveSlide('login');
+              switchSlide('login');
               setModalError("Account created successfully! You can now sign in.");
             }
-          } catch (error) {
+          } catch {
             setModalError("Could not reach backend/auth.php. Open via http://localhost/campus_ai/index.html in XAMPP.");
           }
           setIsSubmitting(false);
@@ -269,12 +318,12 @@
                         <h2 className="text-2xl font-serif font-bold text-mint">Department Admin Portal</h2>
                         <p className="text-xs text-mint/60 mt-1">Default: admin@campusassist.in / Admin@1234</p>
                       </div>
-                      <form onSubmit={(e) => handleAuth(e, 'advisor')} className="space-y-4">
-                        <div className="relative group"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40 group-focus-within:text-accent transition-colors" /><input name="email" type="email" defaultValue="admin@campusassist.in" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder="Institutional Email ID" required /></div>
-                        <PasswordInput name="password" placeholder="Admin Password" defaultValue="Admin@1234" />
+                      <form key={`admin-${formResetKey}`} autoComplete="off" onSubmit={(e) => handleAuth(e, 'advisor')} className="space-y-4">
+                        <div className="relative group"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40 group-focus-within:text-accent transition-colors" /><input name="email" type="email" autoComplete="off" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder="Institutional Email ID" required /></div>
+                        <PasswordInput name="password" placeholder="Admin Password" />
                         <button type="submit" disabled={isSubmitting} className="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold shadow-lg hover:opacity-95 transition-all cursor-pointer">{isSubmitting ? 'Verifying...' : 'Enter Admin Portal'}</button>
                       </form>
-                      <div className="mt-6 text-center"><button type="button" onClick={() => setActiveSlide('login')} className="inline-flex items-center gap-1.5 text-xs text-mint/60 hover:text-accent transition-colors cursor-pointer"><ChevronLeft className="w-4 h-4" /> Back to Student Sign In</button></div>
+                      <div className="mt-6 text-center"><button type="button" onClick={() => switchSlide('login')} className="inline-flex items-center gap-1.5 text-xs text-mint/60 hover:text-accent transition-colors cursor-pointer"><ChevronLeft className="w-4 h-4" /> Back to Student Sign In</button></div>
                     </div>
                   </div>
 
@@ -283,16 +332,16 @@
                     <div className="w-full max-w-sm">
                       <div className="text-center mb-6">
                         <h2 className="text-4xl font-serif font-bold text-mint tracking-tight">Welcome Back</h2>
-                        <p className="text-xs text-mint/60 mt-1">Maharashtra Admissions & CAP Counselling Portal</p>
+                        <p className="text-xs text-mint/60 mt-1">Mumbai & Pune Admissions Portal (54 Verified Colleges)</p>
                       </div>
-                      <form onSubmit={(e) => handleAuth(e, 'student')} className="space-y-4">
-                        <div className="relative group"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40 group-focus-within:text-accent transition-colors" /><input name="email" type="email" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder="Student Email Address" required /></div>
+                      <form key={`student-${formResetKey}`} autoComplete="off" onSubmit={(e) => handleAuth(e, 'student')} className="space-y-4">
+                        <div className="relative group"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40 group-focus-within:text-accent transition-colors" /><input name="email" type="email" autoComplete="off" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder="Student Email Address" required /></div>
                         <PasswordInput name="password" placeholder="Password" />
                         <button type="submit" disabled={isSubmitting} className="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-semibold shadow-lg hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2"><ShieldCheck className="w-5 h-5 text-appbg" /> {isSubmitting ? 'Verifying...' : 'Sign In'}</button>
                       </form>
                       <div className="mt-6 text-center space-y-2.5">
-                        <p className="text-sm text-mint/60">New to campus? <button type="button" onClick={() => setActiveSlide('signup')} className="text-accent font-medium hover:underline cursor-pointer">Create Student Account</button></p>
-                        <p className="text-xs text-mint/40"><button type="button" onClick={() => setActiveSlide('admin')} className="hover:text-accent underline cursor-pointer">Department Admin Login</button></p>
+                        <p className="text-sm text-mint/60">New to campus? <button type="button" onClick={() => switchSlide('signup')} className="text-accent font-medium hover:underline cursor-pointer">Create Student Account</button></p>
+                        
                       </div>
                     </div>
                   </div>
@@ -301,14 +350,14 @@
                   <div className="w-1/3 h-full flex flex-col justify-center items-center px-10 py-8 overflow-y-auto">
                     <div className="w-full max-w-sm">
                       <div className="text-center mb-5"><h2 className="text-3xl font-serif font-bold text-mint tracking-tight">Student Registration</h2></div>
-                      <form onSubmit={(e) => handleAuth(e, 'student')} className="space-y-3">
+                      <form key={`signup-${formResetKey}`} autoComplete="off" onSubmit={(e) => handleAuth(e, 'student')} className="space-y-3">
                         <div className="relative group"><User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40" /><input name="name" type="text" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent text-sm" placeholder="Full Name" required /></div>
                         <div className="relative group"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40" /><input name="email" type="email" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent text-sm" placeholder="Email Address" required /></div>
                         <div className="relative group"><Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40" /><input name="phone" type="tel" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent text-sm" placeholder="Mobile Number" required /></div>
                         <PasswordInput name="password" placeholder="Create Password (min 6 chars)" />
                         <button type="submit" disabled={isSubmitting} className="w-full py-3.5 mt-1 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold shadow-lg hover:opacity-95 transition-all cursor-pointer">{isSubmitting ? 'Creating...' : 'Create Account'}</button>
                       </form>
-                      <div className="mt-5 text-center"><p className="text-sm text-mint/60">Already enrolled? <button type="button" onClick={() => setActiveSlide('login')} className="text-accent font-medium hover:underline cursor-pointer">Sign In here</button></p></div>
+                      <div className="mt-5 text-center"><p className="text-sm text-mint/60">Already enrolled? <button type="button" onClick={() => switchSlide('login')} className="text-accent font-medium hover:underline cursor-pointer">Sign In here</button></p></div>
                     </div>
                   </div>
 
@@ -320,155 +369,210 @@
       };
 
       /* ============================================================================
-         1. HARDCODED ADMISSIONS Q&A SUGGESTION PORTAL (Replaces Chatbot System)
+         1. CLEAN ADMISSIONS Q&A + 50 COLLEGES DIRECTORY (Mumbai 25 + Pune 25)
          ============================================================================ */
       const HardcodedKnowledgePortal = ({ colleges }) => {
         const [selectedCategory, setSelectedCategory] = useState('All');
         const [selectedQA, setSelectedQA] = useState(HARDCODED_QA_SUGGESTIONS[0]);
-        const [searchTerm, setSearchTerm] = useState('');
+        const [qaSearch, setQaSearch] = useState('');
+        const [cityFilter, setCityFilter] = useState('All');
+        const [collegeSearch, setCollegeSearch] = useState('');
         const [selectedCollegeModal, setSelectedCollegeModal] = useState(null);
 
         const categories = ['All', ...Array.from(new Set(HARDCODED_QA_SUGGESTIONS.map(q => q.category)))];
 
         const filteredQuestions = HARDCODED_QA_SUGGESTIONS.filter(item => {
           const catOk = selectedCategory === 'All' || item.category === selectedCategory;
-          const searchOk = !searchTerm.trim() ||
-            item.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            item.answer.toLowerCase().includes(searchTerm.toLowerCase());
+          const q = qaSearch.trim().toLowerCase();
+          const searchOk = !q || item.question.toLowerCase().includes(q) || item.points.some(p => p.label.toLowerCase().includes(q) || p.text.toLowerCase().includes(q));
           return catOk && searchOk;
+        });
+
+        const filteredColleges = colleges.filter(c => {
+          const cityOk = cityFilter === 'All' ||
+            (cityFilter === 'Mumbai' && (c.city === 'Mumbai' || c.city === 'Navi Mumbai')) ||
+            (cityFilter === 'Pune' && c.city === 'Pune');
+          const s = collegeSearch.trim().toLowerCase();
+          const searchOk = !s || c.name.toLowerCase().includes(s) || (c.aliases || '').toLowerCase().includes(s) || (c.area || '').toLowerCase().includes(s) || (c.type || '').toLowerCase().includes(s);
+          return cityOk && searchOk;
         });
 
         const exportAnswerPDF = (title, body) => {
           const container = document.createElement('div');
           container.style.cssText = 'position:fixed;left:-9999px;top:0;font-family:Arial,sans-serif;padding:40px;color:#021518;background:#fff;width:750px;';
-          container.innerHTML = `<h1 style="color:#07A3B2;border-bottom:2px solid #07A3B2;padding-bottom:10px;margin-bottom:20px;">CampusAssist Admissions Guide</h1><h3 style="margin-bottom:12px;">${title}</h3><div style="font-size:14px;line-height:1.6;white-space:pre-wrap;">${body}</div><div style="margin-top:40px;padding-top:10px;border-top:1px solid #ccc;font-size:10px;text-align:center;color:gray;">Verified Maharashtra Admissions Knowledge Base • ${new Date().toLocaleDateString()}</div>`;
+          container.innerHTML = `<h1 style="color:#07A3B2;border-bottom:2px solid #07A3B2;padding-bottom:10px;margin-bottom:20px;">CampusAssist Official Admissions Guide</h1><h3 style="margin-bottom:12px;">${title}</h3><div style="font-size:14px;line-height:1.6;white-space:pre-wrap;">${body}</div><div style="margin-top:40px;padding-top:10px;border-top:1px solid #ccc;font-size:10px;text-align:center;color:gray;">CampusAssist Verified Mumbai & Pune College Database • ${new Date().toLocaleDateString()}</div>`;
           document.body.appendChild(container);
           html2pdf().set({ margin: 0.5, filename: 'CampusAssist_Guide.pdf', html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter' } })
             .from(container).save().then(() => document.body.removeChild(container));
         };
 
         return (
-          <div className="h-full flex flex-col p-6 overflow-y-auto space-y-6">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-mint/15 pb-4">
-              <div>
-                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2">
-                  <HelpCircle className="w-6 h-6 text-accent" /> Maharashtra Admissions Q&A & College Explorer
-                </h3>
-                <p className="text-mint/60 text-xs mt-1">Select any curated question suggestion below or click a college card to inspect verified 2025–26 cutoffs, fees, and placements.</p>
-              </div>
-              <div className="relative w-full md:w-72">
-                <Search className="w-4 h-4 text-mint/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Filter suggested questions..."
-                  className="w-full bg-surface border border-mint/20 rounded-xl py-2 pl-10 pr-3 text-xs text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent"
-                />
-              </div>
-            </div>
-
-            {/* Category Filter Pills */}
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {categories.map(cat => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    selectedCategory === cat
-                      ? 'bg-gradient-to-r from-primary to-accent text-appbg font-bold shadow-md'
-                      : 'bg-surface/80 border border-mint/20 text-mint/70 hover:text-accent hover:border-accent'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            {/* Split View: Suggested Questions List + Selected Hardcoded Answer Card */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-5 space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-                <div className="text-xs font-semibold uppercase tracking-wider text-mint/50 mb-1">Suggested Questions ({filteredQuestions.length})</div>
-                {filteredQuestions.map(item => {
-                  const active = selectedQA?.id === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => setSelectedQA(item)}
-                      className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
-                        active
-                          ? 'bg-primary/25 border-accent text-mint shadow-lg'
-                          : 'bg-surface/70 border-mint/15 text-mint/80 hover:border-accent/50 hover:bg-surface'
-                      }`}
-                    >
-                      <span className="text-[10px] uppercase tracking-wider text-accent font-semibold block mb-1">{item.category}</span>
-                      <span className="text-sm font-medium leading-snug block">{item.question}</span>
-                    </button>
-                  );
-                })}
+          <div className="h-full flex flex-col p-6 md:p-8 overflow-y-auto space-y-8">
+            {/* Clean Section 1: Suggested Questions & Structured Answers */}
+            <div className="space-y-5">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-mint/15 pb-4">
+                <div>
+                  <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2.5">
+                    <HelpCircle className="w-6 h-6 text-accent" /> Admissions Q&A Guide
+                  </h3>
+                  <p className="text-mint/60 text-xs mt-1">Pick any common CAP admission question below to view verified cutoffs, fees, and eligibility rules.</p>
+                </div>
+                <div className="relative w-full md:w-72">
+                  <Search className="w-4 h-4 text-mint/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={qaSearch}
+                    onChange={(e) => setQaSearch(e.target.value)}
+                    placeholder="Search questions or keywords..."
+                    className="w-full bg-surface/90 border border-mint/20 rounded-xl py-2.5 pl-10 pr-3 text-xs text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent"
+                  />
+                </div>
               </div>
 
-              <div className="lg:col-span-7">
-                {selectedQA && (
-                  <GlassPanel className="p-6 border border-accent/40 h-full flex flex-col justify-between">
-                    <div>
-                      <div className="flex justify-between items-start gap-3 mb-4 pb-3 border-b border-mint/15">
+              {/* Clean Category Pills */}
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {categories.map(cat => (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                      selectedCategory === cat
+                        ? 'bg-gradient-to-r from-primary to-accent text-appbg font-bold shadow-md'
+                        : 'bg-surface/80 border border-mint/15 text-mint/75 hover:text-accent hover:border-accent/50'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              {/* Clean Two-Column Q&A Layout */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-5 flex flex-col gap-2.5 max-h-[410px] overflow-y-auto pr-1">
+                  {filteredQuestions.map(item => {
+                    const active = selectedQA?.id === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => setSelectedQA(item)}
+                        className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                          active
+                            ? 'bg-primary/20 border-accent text-mint shadow-md'
+                            : 'bg-surface/60 border-mint/10 text-mint/80 hover:border-accent/40 hover:bg-surface/90'
+                        }`}
+                      >
                         <div>
-                          <span className="px-2.5 py-0.5 rounded-full bg-primary/20 text-accent text-[11px] font-semibold">{selectedQA.category}</span>
-                          <h4 className="text-xl font-serif font-bold text-mint mt-2">{selectedQA.question}</h4>
+                          <span className="text-[10px] uppercase tracking-wider text-accent font-semibold block mb-1">{item.category}</span>
+                          <span className="text-sm font-medium leading-snug block">{item.question}</span>
                         </div>
-                        <button
-                          onClick={() => exportAnswerPDF(selectedQA.question, selectedQA.answer)}
-                          className="px-3 py-1.5 rounded-xl bg-primary/20 border border-primary/50 text-accent text-xs font-semibold hover:bg-primary/35 flex items-center gap-1.5 cursor-pointer shrink-0"
-                        >
-                          <Download className="w-3.5 h-3.5" /> PDF
-                        </button>
+                        <ArrowRight className={`w-4 h-4 shrink-0 transition-transform ${active ? 'text-accent translate-x-0.5' : 'text-mint/30'}`} />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="lg:col-span-7">
+                  {selectedQA && (
+                    <GlassPanel className="p-6 md:p-7 border border-accent/35 h-full flex flex-col justify-between bg-surface/75">
+                      <div>
+                        <div className="flex justify-between items-start gap-4 pb-4 mb-5 border-b border-mint/15">
+                          <div>
+                            <span className="inline-block px-3 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-accent text-[11px] font-semibold">
+                              {selectedQA.category}
+                            </span>
+                            <h4 className="text-xl md:text-2xl font-serif font-bold text-mint mt-2.5 leading-snug">
+                              {selectedQA.question}
+                            </h4>
+                          </div>
+                          <button
+                            onClick={() => exportAnswerPDF(selectedQA.question, selectedQA.points.map(p => `${p.label}: ${p.text}`).join('\n'))}
+                            className="px-3.5 py-2 rounded-xl bg-primary/20 border border-primary/50 text-accent text-xs font-semibold hover:bg-primary/35 flex items-center gap-1.5 cursor-pointer shrink-0"
+                          >
+                            <Download className="w-3.5 h-3.5" /> Save PDF
+                          </button>
+                        </div>
+
+                        <div className="space-y-3">
+                          {selectedQA.points.map((pt, idx) => (
+                            <div key={idx} className="p-3.5 rounded-xl bg-appbg/50 border border-mint/10 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+                              <span className="text-accent font-semibold text-sm shrink-0">{pt.label}:</span>
+                              <span className="text-mint/90 text-sm leading-relaxed">{pt.text}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <div className="text-[#E8F8E0] text-sm whitespace-pre-line leading-relaxed space-y-2">
-                        {selectedQA.answer}
+
+                      <div className="mt-6 pt-3 border-t border-mint/10 text-[11px] text-mint/50 flex justify-between items-center">
+                        <span>Source: State CET Cell Maharashtra & NIRF Official Data</span>
+                        <span className="text-accent font-medium">Verified Answer</span>
                       </div>
-                    </div>
-                    <div className="mt-6 pt-3 border-t border-mint/10 text-[11px] text-mint/50 flex justify-between">
-                      <span>Source: Verified Maharashtra State CET Cell & NIRF Data (2025–26)</span>
-                      <span className="text-accent">Instant Offline Answer</span>
-                    </div>
-                  </GlassPanel>
-                )}
+                    </GlassPanel>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Hardcoded Maharashtra Colleges Directory Grid */}
-            <div className="pt-2">
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="text-lg font-serif font-bold text-mint flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-accent" /> Verified Maharashtra Institutes Directory ({colleges.length})
-                </h4>
-                <span className="text-xs text-mint/50">Click any institute for full cutoff & placement sheet</span>
+            {/* Clean Section 2: 50 Verified Colleges Directory (25 Mumbai + 25 Pune) */}
+            <div className="pt-4 border-t border-mint/15 space-y-4">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                  <h4 className="text-xl font-serif font-bold text-mint flex items-center gap-2">
+                    <Building2 className="w-5 h-5 text-accent" /> Verified Mumbai & Pune Colleges Directory ({filteredColleges.length} of {colleges.length})
+                  </h4>
+                  <p className="text-xs text-mint/60 mt-0.5">29 Top & Underrated Institutes from Mumbai/Navi Mumbai & 25 Top Institutes from Pune</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                  <div className="flex bg-surface border border-mint/20 rounded-xl p-0.5 text-xs">
+                    {['All', 'Mumbai', 'Pune'].map(city => (
+                      <button
+                        key={city}
+                        onClick={() => setCityFilter(city)}
+                        className={`px-3 py-1.5 rounded-lg cursor-pointer transition-all ${cityFilter === city ? 'bg-primary text-appbg font-bold' : 'text-mint/70 hover:text-mint'}`}
+                      >
+                        {city === 'All' ? `All (${colleges.length})` : city === 'Mumbai' ? 'Mumbai / NM (29)' : 'Pune (25)'}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="relative flex-1 md:w-64">
+                    <Search className="w-3.5 h-3.5 text-mint/40 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={collegeSearch}
+                      onChange={(e) => setCollegeSearch(e.target.value)}
+                      placeholder="Search college, area, stream..."
+                      className="w-full bg-surface border border-mint/20 rounded-xl py-2 pl-9 pr-3 text-xs text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent"
+                    />
+                  </div>
+                </div>
               </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {colleges.map(c => (
+                {filteredColleges.map(c => (
                   <GlassPanel
                     key={c.id}
-                    className="p-4 border border-mint/15 hover:border-accent/50 transition-all cursor-pointer flex flex-col justify-between gap-3"
+                    className="p-5 border border-mint/15 hover:border-accent/50 transition-all flex flex-col justify-between gap-3"
                   >
-                    <div onClick={() => setSelectedCollegeModal(c)}>
-                      <div className="flex justify-between items-start gap-2">
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-primary/20 text-accent font-semibold">{c.city} • {c.type}</span>
-                        <span className="text-[10px] text-mint/50">{c.data_year}</span>
+                    <div onClick={() => setSelectedCollegeModal(c)} className="cursor-pointer">
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-primary/20 text-accent font-semibold">
+                          {c.city} • {c.area}
+                        </span>
+                        <span className="text-[10px] text-mint/50 font-medium">{c.type}</span>
                       </div>
-                      <h5 className="font-serif font-bold text-mint text-base mt-2">{c.name}</h5>
+                      <h5 className="font-serif font-bold text-mint text-lg mt-2.5 leading-snug">{c.name}</h5>
                       <p className="text-xs text-mint/65 mt-1 line-clamp-2">{c.summary}</p>
-                      <div className="mt-3 space-y-1 text-xs">
-                        <div className="text-mint/80"><strong className="text-accent">Fees:</strong> {c.fees.split(';')[0]}</div>
-                        <div className="text-mint/80"><strong className="text-accent">Placements:</strong> {c.placements.split('|')[0]}</div>
+                      <div className="mt-3 pt-3 border-t border-mint/10 space-y-1.5 text-xs">
+                        <div className="text-mint/85"><span className="text-accent font-semibold">Fees:</span> {c.fees.split(';')[0]}</div>
+                        <div className="text-mint/85"><span className="text-accent font-semibold">Cutoff:</span> {c.cutoffs.split('|')[0]}</div>
+                        <div className="text-mint/85"><span className="text-accent font-semibold">Placements:</span> {c.placements.split('|')[0]}</div>
                       </div>
                     </div>
                     <button
                       onClick={() => setSelectedCollegeModal(c)}
                       className="w-full py-2 rounded-xl bg-surface border border-mint/20 text-accent text-xs font-semibold hover:border-accent transition-colors cursor-pointer"
                     >
-                      View Full Cutoffs & Details
+                      Inspect Complete Institute Profile
                     </button>
                   </GlassPanel>
                 ))}
@@ -487,12 +591,12 @@
                     <button onClick={() => setSelectedCollegeModal(null)} className="text-mint/60 hover:text-mint cursor-pointer"><X className="w-5 h-5" /></button>
                   </div>
                   <div className="space-y-3 text-sm text-mint/85">
-                    <div><strong className="text-accent block text-xs uppercase">Courses Offered</strong>{selectedCollegeModal.courses}</div>
-                    <div><strong className="text-accent block text-xs uppercase">Fee Structure</strong>{selectedCollegeModal.fees}</div>
-                    <div><strong className="text-accent block text-xs uppercase">Cutoffs ({selectedCollegeModal.data_year})</strong>{selectedCollegeModal.cutoffs}</div>
-                    <div><strong className="text-accent block text-xs uppercase">Placements</strong>{selectedCollegeModal.placements}</div>
-                    <div><strong className="text-accent block text-xs uppercase">Hostel & Campus Facilities</strong>{selectedCollegeModal.hostel} • {selectedCollegeModal.amenities}</div>
-                    <div><strong className="text-accent block text-xs uppercase">Admission Process</strong>{selectedCollegeModal.admission_process}</div>
+                    <div className="p-3 rounded-xl bg-appbg/50 border border-mint/10"><strong className="text-accent block text-xs uppercase mb-0.5">Courses Offered</strong>{selectedCollegeModal.courses}</div>
+                    <div className="p-3 rounded-xl bg-appbg/50 border border-mint/10"><strong className="text-accent block text-xs uppercase mb-0.5">Fee Structure</strong>{selectedCollegeModal.fees}</div>
+                    <div className="p-3 rounded-xl bg-appbg/50 border border-mint/10"><strong className="text-accent block text-xs uppercase mb-0.5">Cutoffs ({selectedCollegeModal.data_year})</strong>{selectedCollegeModal.cutoffs}</div>
+                    <div className="p-3 rounded-xl bg-appbg/50 border border-mint/10"><strong className="text-accent block text-xs uppercase mb-0.5">Placements</strong>{selectedCollegeModal.placements}</div>
+                    <div className="p-3 rounded-xl bg-appbg/50 border border-mint/10"><strong className="text-accent block text-xs uppercase mb-0.5">Hostel & Campus Facilities</strong>{selectedCollegeModal.hostel} • {selectedCollegeModal.amenities}</div>
+                    <div className="p-3 rounded-xl bg-appbg/50 border border-mint/10"><strong className="text-accent block text-xs uppercase mb-0.5">Admission Process</strong>{selectedCollegeModal.admission_process}</div>
                   </div>
                   <div className="pt-3 border-t border-mint/15 flex justify-between items-center">
                     <a href={selectedCollegeModal.website} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">{selectedCollegeModal.website}</a>
@@ -515,11 +619,11 @@ Hostel: ${selectedCollegeModal.hostel}`)}
       };
 
       /* ============================================================================
-         2. SIDE-BY-SIDE COLLEGE COMPARISON (Uses Hardcoded SQLite Colleges)
+         2. SIDE-BY-SIDE COLLEGE COMPARISON (50 Mumbai & Pune Colleges)
          ============================================================================ */
       const CollegeComparisonView = ({ colleges }) => {
-        const [idA, setIdA] = useState('col-coep');
-        const [idB, setIdB] = useState('col-vjti');
+        const [idA, setIdA] = useState('col-pun-01');
+        const [idB, setIdB] = useState('col-mum-02');
 
         const colA = colleges.find(c => c.id === idA) || colleges[0];
         const colB = colleges.find(c => c.id === idB) || colleges[1];
@@ -529,7 +633,7 @@ Hostel: ${selectedCollegeModal.hostel}`)}
           { label: 'Accreditation & Rank', a: colA.accreditation, b: colB.accreditation },
           { label: 'Programs Offered', a: colA.courses, b: colB.courses },
           { label: 'Annual Tuition Fees', a: colA.fees, b: colB.fees },
-          { label: 'Cutoffs (2025–26)', a: colA.cutoffs, b: colB.cutoffs },
+          { label: 'Cutoffs (2026–27)', a: colA.cutoffs, b: colB.cutoffs },
           { label: 'Placements', a: colA.placements, b: colB.placements },
           { label: 'Hostel & Amenities', a: `${colA.hostel} | ${colA.amenities}`, b: `${colB.hostel} | ${colB.amenities}` },
           { label: 'Admission Mode', a: colA.admission_process, b: colB.admission_process },
@@ -538,8 +642,8 @@ Hostel: ${selectedCollegeModal.hostel}`)}
         return (
           <div className="h-full flex flex-col p-6 overflow-y-auto">
             <div className="mb-6">
-              <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><Scale className="w-6 h-6 text-accent" /> Side-by-Side Maharashtra College Comparison</h3>
-              <p className="text-mint/60 text-xs mt-1">Select any two verified institutes from our hardcoded database to compare fees, cutoffs, and placements.</p>
+              <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><Scale className="w-6 h-6 text-accent" /> Side-by-Side College Comparison</h3>
+              <p className="text-mint/60 text-xs mt-1">Compare any two institutes from our 50 Mumbai & Pune colleges dataset.</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -580,7 +684,7 @@ Hostel: ${selectedCollegeModal.hostel}`)}
       };
 
       /* ============================================================================
-         3. DOCUMENT VERIFICATION VAULT (Student Upload + Admin Review Queue)
+         3. DOCUMENT VERIFICATION VAULT
          ============================================================================ */
       const DocumentVaultView = ({ user }) => {
         const [docs, setDocs] = useState([]);
@@ -755,7 +859,7 @@ Hostel: ${selectedCollegeModal.hostel}`)}
       };
 
       /* ============================================================================
-         4. INTERACTIVE CAMPUS MAP (Plots all 15 Hardcoded Maharashtra Colleges)
+         4. INTERACTIVE CAMPUS MAP (All 50 Mumbai & Pune Colleges)
          ============================================================================ */
       const CampusMapView = ({ colleges }) => {
         const mapInstanceRef = useRef(null);
@@ -765,7 +869,7 @@ Hostel: ${selectedCollegeModal.hostel}`)}
 
         useEffect(() => {
           if (!mapInstanceRef.current && colleges.length > 0) {
-            const map = L.map('campus-map').setView([18.95, 73.85], 7);
+            const map = L.map('campus-map').setView([18.82, 73.35], 9);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
             colleges.forEach(c => {
               if (c.lat && c.lng) {
@@ -802,8 +906,8 @@ Hostel: ${selectedCollegeModal.hostel}`)}
           <div className="h-full flex flex-col p-6 overflow-y-auto">
             <div className="mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
-                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><MapIcon className="w-6 h-6 text-accent" /> Maharashtra Campus Map & Routing</h3>
-                <p className="text-mint/60 text-xs mt-1">Click any pinned Maharashtra college to view details and calculate turn-by-turn distance from your location.</p>
+                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><MapIcon className="w-6 h-6 text-accent" /> Mumbai & Pune Campus Map ({colleges.length} Campuses)</h3>
+                <p className="text-mint/60 text-xs mt-1">Click any pinned institute across Mumbai, Navi Mumbai, or Pune to view details and route directions.</p>
               </div>
               <button onClick={locateUser} className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap"><Navigation className="w-4 h-4" /> Locate Me</button>
             </div>
@@ -823,95 +927,7 @@ Hostel: ${selectedCollegeModal.hostel}`)}
       };
 
       /* ============================================================================
-         5. KANBAN APPLICATION TRACKER
-         ============================================================================ */
-      const ApplicationKanbanView = ({ user, colleges }) => {
-        const [apps, setApps] = useState([]);
-        const [newCollege, setNewCollege] = useState('');
-        const columns = ['Shortlisted', 'Applied', 'Document Verification', 'Confirmed'];
-
-        const fetchApps = async () => {
-          try {
-            const res = await fetch(`backend/auth.php?action=get_applications&student_id=${user.id}`);
-            const data = await res.json();
-            if (data.applications) setApps(data.applications);
-          } catch {}
-        };
-        useEffect(() => { fetchApps(); }, []);
-
-        const addApplication = async (e) => {
-          e.preventDefault();
-          if (!newCollege.trim()) return;
-          const fd = new FormData();
-          fd.append('action', 'save_application');
-          fd.append('college_name', newCollege.trim());
-          fd.append('status', 'Shortlisted');
-          await fetch('backend/auth.php', { method: 'POST', body: fd });
-          setNewCollege('');
-          fetchApps();
-        };
-
-        const updateStatus = async (id, college_name, newStatus) => {
-          const fd = new FormData();
-          fd.append('action', 'save_application');
-          fd.append('id', id);
-          fd.append('college_name', college_name);
-          fd.append('status', newStatus);
-          await fetch('backend/auth.php', { method: 'POST', body: fd });
-          fetchApps();
-        };
-
-        const deleteApp = async (id) => {
-          const fd = new FormData();
-          fd.append('action', 'delete_application');
-          fd.append('id', id);
-          await fetch('backend/auth.php', { method: 'POST', body: fd });
-          fetchApps();
-        };
-
-        return (
-          <div className="h-full flex flex-col p-6 overflow-y-auto">
-            <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <div>
-                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><Kanban className="w-6 h-6 text-accent" /> CAP Round Application Tracker</h3>
-                <p className="text-mint/60 text-xs">Track your shortlisted Maharashtra colleges from CAP Option Form to Seat Confirmation.</p>
-              </div>
-              <form onSubmit={addApplication} className="flex gap-2 w-full md:w-auto">
-                <input list="maharashtra-colleges-list" type="text" value={newCollege} onChange={(e)=>setNewCollege(e.target.value)} placeholder="Select or type college..." className="bg-surface border border-mint/20 rounded-xl px-4 py-2 text-sm text-mint focus:outline-none focus:border-accent" />
-                <datalist id="maharashtra-colleges-list">
-                  {colleges.map(c => <option key={c.id} value={c.name} />)}
-                </datalist>
-                <button type="submit" className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold text-sm cursor-pointer"><Plus className="w-4 h-4" /></button>
-              </form>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 flex-1">
-              {columns.map(col => (
-                <GlassPanel key={col} className="p-4 flex flex-col h-full min-h-[350px]">
-                  <h4 className="font-serif font-bold text-accent text-sm mb-3 pb-2 border-b border-mint/10 flex justify-between items-center">
-                    {col} <span className="bg-surface px-2 py-0.5 rounded-full text-xs">{apps.filter(a => a.status === col).length}</span>
-                  </h4>
-                  <div className="space-y-3 flex-1 overflow-y-auto">
-                    {apps.filter(a => a.status === col).map(app => (
-                      <div key={app.id} className="bg-surface/80 border border-mint/15 rounded-xl p-3 shadow-md space-y-2">
-                        <div className="font-medium text-mint text-sm">{app.college_name}</div>
-                        <div className="flex justify-between items-center pt-2 border-t border-mint/10">
-                          <select value={app.status} onChange={(e)=>updateStatus(app.id, app.college_name, e.target.value)} className="bg-appbg border border-mint/20 rounded-lg text-xs text-mint p-1 focus:outline-none">
-                            {columns.map(c => <option key={c} value={c}>{c}</option>)}
-                          </select>
-                          <button onClick={()=>deleteApp(app.id)} className="text-red-400 hover:text-red-300 p-1 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </GlassPanel>
-              ))}
-            </div>
-          </div>
-        );
-      };
-
-      /* ============================================================================
-         6. ADMIN ANALYTICS OVERVIEW
+         5. ADMIN ANALYTICS OVERVIEW
          ============================================================================ */
       const AdminAnalyticsView = () => {
         const [stats, setStats] = useState(null);
@@ -926,21 +942,20 @@ Hostel: ${selectedCollegeModal.hostel}`)}
           <div className="h-full flex flex-col p-6 overflow-y-auto">
             <div className="mb-6">
               <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><BarChart3 className="w-6 h-6 text-accent" /> Department Analytics & Live Database Telemetry</h3>
-              <p className="text-mint/60 text-xs">Real-time SQLite metrics across students, tickets, CAP applications, and document verification.</p>
+              <p className="text-mint/60 text-xs">Real-time SQLite metrics across students, tickets, and CAP document verification.</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
-              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Registered Students</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? stats.students : '—'}</div><div className="text-emerald-400 text-xs mt-1">Active SQLite user accounts</div></GlassPanel>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Registered Students</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? stats.students : '—'}</div><div className="text-emerald-400 text-xs mt-1">Active SQLite accounts</div></GlassPanel>
               <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Support Inquiries</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? `${stats.resolved_tickets} / ${stats.total_tickets}` : '—'}</div><div className="text-emerald-400 text-xs mt-1">Resolved vs Total Tickets</div></GlassPanel>
-              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Documents Awaiting Review</div><div className="text-3xl font-serif font-bold text-amber-300 mt-2">{stats ? stats.pending_docs : '—'}</div><div className="text-mint/60 text-xs mt-1">{stats ? `${stats.verified_docs} verified so far` : ''}</div></GlassPanel>
-              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">CAP Applications Tracked</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? stats.total_apps : '—'}</div><div className="text-mint/60 text-xs mt-1">Across student Kanban boards</div></GlassPanel>
-              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Hardcoded Colleges Loaded</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? stats.total_colleges : '—'}</div><div className="text-emerald-400 text-xs mt-1">Verified Maharashtra dataset</div></GlassPanel>
+              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Documents Pending Review</div><div className="text-3xl font-serif font-bold text-amber-300 mt-2">{stats ? stats.pending_docs : '—'}</div><div className="text-mint/60 text-xs mt-1">{stats ? `${stats.verified_docs} verified so far` : ''}</div></GlassPanel>
+              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Hardcoded Colleges Loaded</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? stats.total_colleges : '—'}</div><div className="text-emerald-400 text-xs mt-1">25 Mumbai + 25 Pune</div></GlassPanel>
             </div>
           </div>
         );
       };
 
       /* ============================================================================
-         7. SUPPORT TICKET HELPDESK
+         6. SUPPORT TICKET HELPDESK
          ============================================================================ */
       const TicketList = ({ user }) => {
         const [tickets, setTickets] = useState([]);
@@ -1100,7 +1115,6 @@ Hostel: ${selectedCollegeModal.hostel}`)}
                         {navBtn('compare', <Scale />, 'Compare Colleges')}
                         {navBtn('docs', <FileCheck2 />, 'Document Vault')}
                         {navBtn('map', <MapIcon />, 'Campus Map')}
-                        {navBtn('kanban', <Kanban />, 'CAP Applications')}
                       </>
                     ) : (
                       <>
@@ -1131,7 +1145,6 @@ Hostel: ${selectedCollegeModal.hostel}`)}
                   {activeTab === 'docs' && <DocumentVaultView user={user} />}
                   {activeTab === 'compare' && user.role !== 'advisor' && <CollegeComparisonView colleges={colleges} />}
                   {activeTab === 'map' && user.role !== 'advisor' && <CampusMapView colleges={colleges} />}
-                  {activeTab === 'kanban' && user.role !== 'advisor' && <ApplicationKanbanView user={user} colleges={colleges} />}
                   {activeTab === 'analytics' && user.role === 'advisor' && <AdminAnalyticsView />}
                   {activeTab === 'tickets' && <TicketList user={user} />}
                   {activeTab === 'profile' && (
@@ -1167,6 +1180,7 @@ Hostel: ${selectedCollegeModal.hostel}`)}
         const handleLogout = async () => {
           await fetch('backend/auth.php?action=logout').catch(() => {});
           setCurrentUser(null);
+          window.location.replace(window.location.pathname);
         };
 
         return (
