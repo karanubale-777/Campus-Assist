@@ -1,0 +1,23 @@
+# Environment & local config
+.env
+.env.*
+config/local.*
+
+# Databases & uploaded vault files
+*.sqlite
+*.sqlite3
+*.db
+uploads/
+storage/
+
+# Dependencies & build artifacts (if applicable)
+node_modules/
+vendor/
+dist/
+build/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusAssist — Maharashtra Admissions & Support Portal</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-routing-machine/3.2.12/leaflet-routing-machine.css" />
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { 
+              appbg: '#021518', 
+              surface: '#052328', 
+              primary: '#07A3B2', 
+              mint: '#D9ECC7', 
+              accent: '#62DFD6' 
+            }
+          }
+        }
+      }
+    </script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-routing-machine/3.2.12/leaflet-routing-machine.min.js"></script>
+  </head>
+  <body class="bg-appbg text-mint antialiased selection:bg-primary selection:text-appbg relative min-h-screen overflow-x-hidden font-sans">
+    
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+      import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18';
+      import { createRoot } from 'https://esm.sh/react-dom@18/client';
+      import { Ticket, User, LogOut, Send, GraduationCap, Lock, Mail, Sparkles, Clock, CheckCircle, Menu, X, Eye, EyeOff, ShieldCheck, Phone, Headphones, AlertTriangle, Scale, ChevronLeft, ChevronDown, ChevronUp, MapPin, Calculator, Download, CircleDot, Kanban, Map as MapIcon, BarChart3, Plus, Trash2, Navigation, Search, FileCheck2, Upload, FileText, XCircle, BookOpen, HelpCircle, Building2, Award, IndianRupee, Briefcase } from 'https://esm.sh/lucide-react@0.292.0';
+
+      /* ============================================================================
+         HARDCODED Q&A SUGGESTIONS & ANSWERS (Zero APIs, Zero Chatbot)
+         ============================================================================ */
+      const HARDCODED_QA_SUGGESTIONS = [
+        {
+          id: 'qa-1',
+          category: 'Cutoffs & Admissions',
+          question: 'What MHT-CET percentile is required for COEP Pune and VJTI Mumbai CSE?',
+          answer: '• **VJTI Mumbai (Computer Engineering):** 99.95 – 99.98 percentile (GOPENS CAP Round 1).
+• **COEP Technological University, Pune (CSE):** 99.84 – 99.90 percentile (GOPENS CAP Round 1).
+• **IT & E&TC Branches:** Typically range between 99.60 – 99.82 percentile at both institutes.
+• **Note:** Neither COEP nor VJTI has a Management Quota; 100% of seats are allotted strictly via State CET Cell CAP rounds.'
+        },
+        {
+          id: 'qa-2',
+          category: 'Fees & ROI',
+          question: 'Which engineering colleges in Maharashtra offer the best Return on Investment (Low Fees + High Placements)?',
+          answer: '• **VJTI Mumbai:** Annual fee ~₹85,000 | Average package ₹13.5 LPA | Highest ₹57.0 LPA.
+• **ICT Mumbai:** Annual fee ~₹85,000 | Average package ₹9.0 LPA (Top Chemical & Pharma institute in India).
+• **Walchand College of Engineering (WCE Sangli):** Annual fee ~₹85,000 | Average package ₹9.5 LPA | Highest ₹43.0 LPA.
+• **PICT Pune:** Annual fee ~₹1,05,000 | Average package ₹12.0 LPA | Highest ₹48.0 LPA.
+• **COEP Pune:** Annual fee ~₹1,35,200 | Average package ₹12.0 LPA | Highest ₹87.0 LPA.'
+        },
+        {
+          id: 'qa-3',
+          category: 'CAP Process',
+          question: 'What documents are mandatory for Maharashtra CAP Round Verification?',
+          answer: '• **Academic Records:** 10th (SSC) Marksheet, 12th (HSC) Marksheet, and School/College Leaving Certificate (LC).
+• **Entrance Scorecard:** MHT-CET / JEE Main / NEET-UG Score Card.
+• **Domicile & Identity:** Maharashtra Domicile Certificate (or Birth Certificate / School LC mentioning birthplace in Maharashtra) and Government Photo ID.
+• **Category / Scholarship (if applicable):** Caste Certificate, Caste Validity Certificate, Non-Creamy Layer (NCL) Certificate (valid up to 31st March), EWS Certificate, or Income Certificate (for TFWS/EBC).'
+        },
+        {
+          id: 'qa-4',
+          category: 'Medical & Pharmacy',
+          question: 'What are the cutoffs and fees for Top Government Medical & Pharmacy colleges in Pune/Mumbai?',
+          answer: '• **B.J. Government Medical College (BJMC), Pune (MBBS):** Requires ~645+ marks in NEET-UG (State Quota Open). Annual fee is ~₹1,35,000 with a paid ₹18,000/month internship at Sassoon General Hospital.
+• **ICT Mumbai (B.Pharm):** Requires ~99.10+ percentile in MHT-CET (PCB/PCM). Annual fee is ~₹85,000.
+• **Bharati Vidyapeeth Poona College of Pharmacy (B.Pharm):** NIRF #34 ranked; requires ~94–97+ percentile in MHT-CET; annual fee ~₹1,65,000.'
+        },
+        {
+          id: 'qa-5',
+          category: 'Pune vs Mumbai',
+          question: 'Should I choose PICT Pune or SPIT Mumbai for Computer/IT Engineering?',
+          answer: '• **SPIT Mumbai (Andheri West):** Higher average package (₹15.14 LPA, highest ₹61.55 LPA) and Mumbai corporate proximity, but higher fees (~₹1.98L/yr) and no on-campus hostel.
+• **PICT Pune (Dhankawadi):** Lower fees (~₹1.05L/yr), on-campus hostels available, and an intense competitive-coding culture with ₹12.0 LPA average package.
+• **Verdict:** Choose SPIT if you live in Mumbai or prioritize fintech/investment-bank placements; choose PICT for lower fees, hostel life, and core software product companies.'
+        },
+        {
+          id: 'qa-6',
+          category: 'Women-Only Colleges',
+          question: 'What are the admission details for Cummins College of Engineering for Women, Pune?',
+          answer: '• **Location:** Karvenagar, Pune (Autonomous under SPPU, NAAC A).
+• **Cutoffs (MHT-CET LOPENS):** Computer Engineering ~98.40–98.90%ile | IT ~98.00%ile | E&TC ~96.50%ile.
+• **Placements:** Average ₹11.5 LPA | Highest ₹50.0 LPA (Top recruiters: Microsoft, Salesforce, Goldman Sachs, Cisco).
+• **Fees & Hostel:** ~₹1,94,000/year tuition; safe on-campus girls hostels available (~₹90,000/year).'
+        },
+        {
+          id: 'qa-7',
+          category: 'Scholarships & TFWS',
+          question: 'How do TFWS (Tuition Fee Waiver Scheme) and MahaDBT EBC scholarships work?',
+          answer: '• **TFWS Seats:** 5% supernumerary seats in every CAP course for Maharashtra students whose family annual income is below ₹8 Lakhs. 100% of the tuition fee is waived (only development/exam fees apply), though cutoffs are ~0.3–0.8%ile higher than General Open.
+• **Rajarshi Chhatrapati Shahu Maharaj (EBC) Scheme:** General/Open/SEBC/EWS students with family income below ₹8 Lakhs admitted through CAP rounds receive a 50% tuition fee reimbursement via MahaDBT.'
+        },
+        {
+          id: 'qa-8',
+          category: 'National Institutes',
+          question: 'How do I get into IIT Bombay or VNIT Nagpur from Maharashtra?',
+          answer: '• **IIT Bombay (Powai, Mumbai):** Requires qualifying JEE Main + top ranks in JEE Advanced (CSE under AIR 65, Electrical under AIR 450) via JoSAA counselling.
+• **VNIT Nagpur:** Admission is through JEE Main rank via JoSAA/CSAB. Maharashtra students benefit from the 50% Home State (HS) quota (CSE closes around ~5,500 CRL rank).'
+        }
+      ];
+
+      const CursorTrackingBackground = ({ isAuthScreen }) => {
+        const videoRef = useRef(null);
+        const [mousePos, setMousePos] = useState({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+        const [smoothPos, setSmoothPos] = useState({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+
+        useEffect(() => {
+          if (videoRef.current) {
+            const vid = videoRef.current;
+            vid.muted = true;
+            vid.play().catch(() => {});
+          }
+        }, []);
+
+        useEffect(() => {
+          const handleMouseMove = (e) => setMousePos({ x: e.clientX, y: e.clientY });
+          window.addEventListener('mousemove', handleMouseMove);
+          return () => window.removeEventListener('mousemove', handleMouseMove);
+        }, []);
+
+        useEffect(() => {
+          let animId;
+          const loop = () => {
+            setSmoothPos((prev) => ({
+              x: prev.x + (mousePos.x - prev.x) * 0.08,
+              y: prev.y + (mousePos.y - prev.y) * 0.08
+            }));
+            animId = requestAnimationFrame(loop);
+          };
+          animId = requestAnimationFrame(loop);
+          return () => cancelAnimationFrame(animId);
+        }, [mousePos]);
+
+        const subtleHue = Math.floor(((smoothPos.x / window.innerWidth) - 0.5) * 28);
+        const spotlightRadius = isAuthScreen ? '650px' : '500px';
+
+        return (
+          <div className="fixed inset-0 z-0 bg-appbg overflow-hidden pointer-events-none select-none">
+            <div className="absolute inset-0 bg-[#021518]" />
+            <video 
+              ref={videoRef} autoPlay loop muted playsInline preload="auto"
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              style={{
+                filter: `hue-rotate(${subtleHue}deg) saturate(0.85) brightness(0.7)`,
+                WebkitMaskImage: `radial-gradient(circle ${spotlightRadius} at ${smoothPos.x}px ${smoothPos.y}px, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.45) 55%, transparent 85%)`,
+                maskImage: `radial-gradient(circle ${spotlightRadius} at ${smoothPos.x}px ${smoothPos.y}px, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.45) 55%, transparent 85%)`
+              }}
+            >
+              <source src="video_4f21db.mp4" type="video/mp4" />
+            </video>
+            <div 
+              className="absolute w-[700px] h-[700px] rounded-full mix-blend-screen filter blur-[90px] opacity-30 pointer-events-none"
+              style={{
+                background: 'radial-gradient(circle, rgba(7,163,178,0.7) 0%, rgba(98,223,214,0.3) 50%, transparent 75%)',
+                transform: `translate(${smoothPos.x - 350}px, ${smoothPos.y - 350}px)`
+              }}
+            />
+            <div className="absolute inset-0 bg-radial from-transparent via-[#021518]/30 to-[#021518]/80 pointer-events-none" />
+          </div>
+        );
+      };
+
+      const GlassPanel = ({ children, className = '' }) => (
+        <div className={`bg-[#052328]/55 backdrop-blur-2xl border border-mint/15 shadow-[inset_0_1px_1px_rgba(217,236,199,0.08),0_20px_50px_rgba(0,0,0,0.7)] rounded-2xl ${className}`}>{children}</div>
+      );
+
+      const CenteredAlertModal = ({ message, onConfirm }) => (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-appbg/80 backdrop-blur-md">
+          <GlassPanel className="w-full max-w-sm p-6 border border-accent/40 bg-surface/95 text-center shadow-2xl relative">
+            <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto mb-4 text-red-400">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <h3 className="text-xl font-serif font-bold text-mint mb-2">Notice</h3>
+            <p className="text-mint/80 text-sm mb-6 leading-relaxed">{message}</p>
+            <button onClick={onConfirm} className="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold text-sm tracking-wide shadow-lg hover:opacity-95 transition-all cursor-pointer">OK</button>
+          </GlassPanel>
+        </div>
+      );
+
+      const PasswordInput = ({ name, placeholder, defaultValue = '' }) => {
+        const [showPassword, setShowPassword] = useState(false);
+        return (
+          <div className="relative group w-full">
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40 group-focus-within:text-accent transition-colors" />
+            <input name={name} defaultValue={defaultValue} type={showPassword ? "text" : "password"} className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-12 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder={placeholder} required />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-mint/40 hover:text-mint transition-colors cursor-pointer">
+              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            </button>
+          </div>
+        );
+      };
+
+      const AuthScreen = ({ onLogin }) => {
+        const [activeSlide, setActiveSlide] = useState('login');
+        const [isSubmitting, setIsSubmitting] = useState(false);
+        const [modalError, setModalError] = useState(null);
+        const logoClickCountRef = useRef(0);
+        const logoClickTimerRef = useRef(null);
+
+        const handleLogoClick = () => {
+          logoClickCountRef.current += 1;
+          if (logoClickTimerRef.current) clearTimeout(logoClickTimerRef.current);
+          logoClickTimerRef.current = setTimeout(() => { logoClickCountRef.current = 0; }, 1000);
+          if (logoClickCountRef.current >= 3) { setActiveSlide('admin'); logoClickCountRef.current = 0; }
+        };
+
+        const handleAuth = async (e, roleOverride) => {
+          e.preventDefault();
+          setIsSubmitting(true);
+          const formData = new FormData(e.target);
+          const currentAction = activeSlide === 'signup' ? 'register' : 'login';
+          formData.append('action', currentAction);
+          formData.append('role', roleOverride || (activeSlide === 'admin' ? 'advisor' : 'student'));
+          try {
+            const response = await fetch('backend/auth.php', { method: 'POST', body: formData });
+            const data = await response.json();
+            if (data.error) setModalError(data.error);
+            else if (data.success && currentAction === 'login') onLogin(data.user);
+            else if (data.success && currentAction === 'register') {
+              setActiveSlide('login');
+              setModalError("Account created successfully! You can now sign in.");
+            }
+          } catch (error) {
+            setModalError("Could not reach backend/auth.php. Open via http://localhost/campus_ai/index.html in XAMPP.");
+          }
+          setIsSubmitting(false);
+        };
+
+        const getTransformOffset = () => {
+          if (activeSlide === 'admin') return 'translateX(0%)';
+          if (activeSlide === 'login') return 'translateX(-33.333333%)';
+          return 'translateX(-66.666666%)';
+        };
+
+        return (
+          <div className="relative min-h-screen flex items-center justify-center p-6 z-10">
+            {modalError && <CenteredAlertModal message={modalError} onConfirm={() => setModalError(null)} />}
+
+            <div onClick={handleLogoClick} title="CampusAssist" className="absolute top-8 left-8 flex items-center gap-3 text-mint select-none cursor-pointer">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-surface border border-mint/25 flex items-center justify-center shadow-lg"><GraduationCap className="text-accent w-6 h-6" /></div>
+              <span className="text-2xl font-serif font-bold tracking-wide shadow-black drop-shadow-md">CampusAssist</span>
+            </div>
+
+            <div className="w-full max-w-[560px] h-[590px] relative overflow-hidden">
+              <GlassPanel className="w-full h-full relative overflow-hidden border border-mint/20 shadow-2xl">
+                <div className="w-[300%] h-full flex transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] transform-gpu" style={{ transform: getTransformOffset() }}>
+                  
+                  {/* ADMIN SLIDE */}
+                  <div className="w-1/3 h-full flex flex-col justify-center items-center px-10 py-8 overflow-y-auto">
+                    <div className="w-full max-w-sm">
+                      <div className="text-center mb-6">
+                        <div className="w-12 h-12 rounded-full bg-primary/20 border border-accent/40 flex items-center justify-center mx-auto mb-2 text-accent shadow-md"><ShieldCheck className="w-6 h-6" /></div>
+                        <h2 className="text-2xl font-serif font-bold text-mint">Department Admin Portal</h2>
+                        <p className="text-xs text-mint/60 mt-1">Default: admin@campusassist.in / Admin@1234</p>
+                      </div>
+                      <form onSubmit={(e) => handleAuth(e, 'advisor')} className="space-y-4">
+                        <div className="relative group"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40 group-focus-within:text-accent transition-colors" /><input name="email" type="email" defaultValue="admin@campusassist.in" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder="Institutional Email ID" required /></div>
+                        <PasswordInput name="password" placeholder="Admin Password" defaultValue="Admin@1234" />
+                        <button type="submit" disabled={isSubmitting} className="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold shadow-lg hover:opacity-95 transition-all cursor-pointer">{isSubmitting ? 'Verifying...' : 'Enter Admin Portal'}</button>
+                      </form>
+                      <div className="mt-6 text-center"><button type="button" onClick={() => setActiveSlide('login')} className="inline-flex items-center gap-1.5 text-xs text-mint/60 hover:text-accent transition-colors cursor-pointer"><ChevronLeft className="w-4 h-4" /> Back to Student Sign In</button></div>
+                    </div>
+                  </div>
+
+                  {/* LOGIN SLIDE */}
+                  <div className="w-1/3 h-full flex flex-col justify-center items-center px-10 py-8 overflow-y-auto">
+                    <div className="w-full max-w-sm">
+                      <div className="text-center mb-6">
+                        <h2 className="text-4xl font-serif font-bold text-mint tracking-tight">Welcome Back</h2>
+                        <p className="text-xs text-mint/60 mt-1">Maharashtra Admissions & CAP Counselling Portal</p>
+                      </div>
+                      <form onSubmit={(e) => handleAuth(e, 'student')} className="space-y-4">
+                        <div className="relative group"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40 group-focus-within:text-accent transition-colors" /><input name="email" type="email" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3.5 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent shadow-inner text-sm" placeholder="Student Email Address" required /></div>
+                        <PasswordInput name="password" placeholder="Password" />
+                        <button type="submit" disabled={isSubmitting} className="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-semibold shadow-lg hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2"><ShieldCheck className="w-5 h-5 text-appbg" /> {isSubmitting ? 'Verifying...' : 'Sign In'}</button>
+                      </form>
+                      <div className="mt-6 text-center space-y-2.5">
+                        <p className="text-sm text-mint/60">New to campus? <button type="button" onClick={() => setActiveSlide('signup')} className="text-accent font-medium hover:underline cursor-pointer">Create Student Account</button></p>
+                        <p className="text-xs text-mint/40"><button type="button" onClick={() => setActiveSlide('admin')} className="hover:text-accent underline cursor-pointer">Department Admin Login</button></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* SIGNUP SLIDE */}
+                  <div className="w-1/3 h-full flex flex-col justify-center items-center px-10 py-8 overflow-y-auto">
+                    <div className="w-full max-w-sm">
+                      <div className="text-center mb-5"><h2 className="text-3xl font-serif font-bold text-mint tracking-tight">Student Registration</h2></div>
+                      <form onSubmit={(e) => handleAuth(e, 'student')} className="space-y-3">
+                        <div className="relative group"><User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40" /><input name="name" type="text" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent text-sm" placeholder="Full Name" required /></div>
+                        <div className="relative group"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40" /><input name="email" type="email" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent text-sm" placeholder="Email Address" required /></div>
+                        <div className="relative group"><Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mint/40" /><input name="phone" type="tel" className="w-full bg-surface/80 border border-mint/15 rounded-xl py-3 pl-12 pr-4 text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent text-sm" placeholder="Mobile Number" required /></div>
+                        <PasswordInput name="password" placeholder="Create Password (min 6 chars)" />
+                        <button type="submit" disabled={isSubmitting} className="w-full py-3.5 mt-1 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold shadow-lg hover:opacity-95 transition-all cursor-pointer">{isSubmitting ? 'Creating...' : 'Create Account'}</button>
+                      </form>
+                      <div className="mt-5 text-center"><p className="text-sm text-mint/60">Already enrolled? <button type="button" onClick={() => setActiveSlide('login')} className="text-accent font-medium hover:underline cursor-pointer">Sign In here</button></p></div>
+                    </div>
+                  </div>
+
+                </div>
+              </GlassPanel>
+            </div>
+          </div>
+        );
+      };
+
+      /* ============================================================================
+         1. HARDCODED ADMISSIONS Q&A SUGGESTION PORTAL (Replaces Chatbot System)
+         ============================================================================ */
+      const HardcodedKnowledgePortal = ({ colleges }) => {
+        const [selectedCategory, setSelectedCategory] = useState('All');
+        const [selectedQA, setSelectedQA] = useState(HARDCODED_QA_SUGGESTIONS[0]);
+        const [searchTerm, setSearchTerm] = useState('');
+        const [selectedCollegeModal, setSelectedCollegeModal] = useState(null);
+
+        const categories = ['All', ...Array.from(new Set(HARDCODED_QA_SUGGESTIONS.map(q => q.category)))];
+
+        const filteredQuestions = HARDCODED_QA_SUGGESTIONS.filter(item => {
+          const catOk = selectedCategory === 'All' || item.category === selectedCategory;
+          const searchOk = !searchTerm.trim() ||
+            item.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            item.answer.toLowerCase().includes(searchTerm.toLowerCase());
+          return catOk && searchOk;
+        });
+
+        const exportAnswerPDF = (title, body) => {
+          const container = document.createElement('div');
+          container.style.cssText = 'position:fixed;left:-9999px;top:0;font-family:Arial,sans-serif;padding:40px;color:#021518;background:#fff;width:750px;';
+          container.innerHTML = `<h1 style="color:#07A3B2;border-bottom:2px solid #07A3B2;padding-bottom:10px;margin-bottom:20px;">CampusAssist Admissions Guide</h1><h3 style="margin-bottom:12px;">${title}</h3><div style="font-size:14px;line-height:1.6;white-space:pre-wrap;">${body}</div><div style="margin-top:40px;padding-top:10px;border-top:1px solid #ccc;font-size:10px;text-align:center;color:gray;">Verified Maharashtra Admissions Knowledge Base • ${new Date().toLocaleDateString()}</div>`;
+          document.body.appendChild(container);
+          html2pdf().set({ margin: 0.5, filename: 'CampusAssist_Guide.pdf', html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter' } })
+            .from(container).save().then(() => document.body.removeChild(container));
+        };
+
+        return (
+          <div className="h-full flex flex-col p-6 overflow-y-auto space-y-6">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-mint/15 pb-4">
+              <div>
+                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2">
+                  <HelpCircle className="w-6 h-6 text-accent" /> Maharashtra Admissions Q&A & College Explorer
+                </h3>
+                <p className="text-mint/60 text-xs mt-1">Select any curated question suggestion below or click a college card to inspect verified 2025–26 cutoffs, fees, and placements.</p>
+              </div>
+              <div className="relative w-full md:w-72">
+                <Search className="w-4 h-4 text-mint/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Filter suggested questions..."
+                  className="w-full bg-surface border border-mint/20 rounded-xl py-2 pl-10 pr-3 text-xs text-mint placeholder:text-mint/40 focus:outline-none focus:border-accent"
+                />
+              </div>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {categories.map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-gradient-to-r from-primary to-accent text-appbg font-bold shadow-md'
+                      : 'bg-surface/80 border border-mint/20 text-mint/70 hover:text-accent hover:border-accent'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Split View: Suggested Questions List + Selected Hardcoded Answer Card */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="lg:col-span-5 space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                <div className="text-xs font-semibold uppercase tracking-wider text-mint/50 mb-1">Suggested Questions ({filteredQuestions.length})</div>
+                {filteredQuestions.map(item => {
+                  const active = selectedQA?.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setSelectedQA(item)}
+                      className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                        active
+                          ? 'bg-primary/25 border-accent text-mint shadow-lg'
+                          : 'bg-surface/70 border-mint/15 text-mint/80 hover:border-accent/50 hover:bg-surface'
+                      }`}
+                    >
+                      <span className="text-[10px] uppercase tracking-wider text-accent font-semibold block mb-1">{item.category}</span>
+                      <span className="text-sm font-medium leading-snug block">{item.question}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="lg:col-span-7">
+                {selectedQA && (
+                  <GlassPanel className="p-6 border border-accent/40 h-full flex flex-col justify-between">
+                    <div>
+                      <div className="flex justify-between items-start gap-3 mb-4 pb-3 border-b border-mint/15">
+                        <div>
+                          <span className="px-2.5 py-0.5 rounded-full bg-primary/20 text-accent text-[11px] font-semibold">{selectedQA.category}</span>
+                          <h4 className="text-xl font-serif font-bold text-mint mt-2">{selectedQA.question}</h4>
+                        </div>
+                        <button
+                          onClick={() => exportAnswerPDF(selectedQA.question, selectedQA.answer)}
+                          className="px-3 py-1.5 rounded-xl bg-primary/20 border border-primary/50 text-accent text-xs font-semibold hover:bg-primary/35 flex items-center gap-1.5 cursor-pointer shrink-0"
+                        >
+                          <Download className="w-3.5 h-3.5" /> PDF
+                        </button>
+                      </div>
+                      <div className="text-[#E8F8E0] text-sm whitespace-pre-line leading-relaxed space-y-2">
+                        {selectedQA.answer}
+                      </div>
+                    </div>
+                    <div className="mt-6 pt-3 border-t border-mint/10 text-[11px] text-mint/50 flex justify-between">
+                      <span>Source: Verified Maharashtra State CET Cell & NIRF Data (2025–26)</span>
+                      <span className="text-accent">Instant Offline Answer</span>
+                    </div>
+                  </GlassPanel>
+                )}
+              </div>
+            </div>
+
+            {/* Hardcoded Maharashtra Colleges Directory Grid */}
+            <div className="pt-2">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-lg font-serif font-bold text-mint flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-accent" /> Verified Maharashtra Institutes Directory ({colleges.length})
+                </h4>
+                <span className="text-xs text-mint/50">Click any institute for full cutoff & placement sheet</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {colleges.map(c => (
+                  <GlassPanel
+                    key={c.id}
+                    className="p-4 border border-mint/15 hover:border-accent/50 transition-all cursor-pointer flex flex-col justify-between gap-3"
+                  >
+                    <div onClick={() => setSelectedCollegeModal(c)}>
+                      <div className="flex justify-between items-start gap-2">
+                        <span className="text-[10px] px-2 py-0.5 rounded bg-primary/20 text-accent font-semibold">{c.city} • {c.type}</span>
+                        <span className="text-[10px] text-mint/50">{c.data_year}</span>
+                      </div>
+                      <h5 className="font-serif font-bold text-mint text-base mt-2">{c.name}</h5>
+                      <p className="text-xs text-mint/65 mt-1 line-clamp-2">{c.summary}</p>
+                      <div className="mt-3 space-y-1 text-xs">
+                        <div className="text-mint/80"><strong className="text-accent">Fees:</strong> {c.fees.split(';')[0]}</div>
+                        <div className="text-mint/80"><strong className="text-accent">Placements:</strong> {c.placements.split('|')[0]}</div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setSelectedCollegeModal(c)}
+                      className="w-full py-2 rounded-xl bg-surface border border-mint/20 text-accent text-xs font-semibold hover:border-accent transition-colors cursor-pointer"
+                    >
+                      View Full Cutoffs & Details
+                    </button>
+                  </GlassPanel>
+                ))}
+              </div>
+            </div>
+
+            {/* College Detail Modal */}
+            {selectedCollegeModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-appbg/85 backdrop-blur-md">
+                <GlassPanel className="w-full max-w-2xl p-6 border border-accent/50 bg-surface/95 max-h-[85vh] overflow-y-auto space-y-4">
+                  <div className="flex justify-between items-start border-b border-mint/15 pb-3">
+                    <div>
+                      <span className="text-xs text-accent font-semibold">{selectedCollegeModal.area}, {selectedCollegeModal.city} • {selectedCollegeModal.accreditation}</span>
+                      <h3 className="text-2xl font-serif font-bold text-mint mt-1">{selectedCollegeModal.name}</h3>
+                    </div>
+                    <button onClick={() => setSelectedCollegeModal(null)} className="text-mint/60 hover:text-mint cursor-pointer"><X className="w-5 h-5" /></button>
+                  </div>
+                  <div className="space-y-3 text-sm text-mint/85">
+                    <div><strong className="text-accent block text-xs uppercase">Courses Offered</strong>{selectedCollegeModal.courses}</div>
+                    <div><strong className="text-accent block text-xs uppercase">Fee Structure</strong>{selectedCollegeModal.fees}</div>
+                    <div><strong className="text-accent block text-xs uppercase">Cutoffs ({selectedCollegeModal.data_year})</strong>{selectedCollegeModal.cutoffs}</div>
+                    <div><strong className="text-accent block text-xs uppercase">Placements</strong>{selectedCollegeModal.placements}</div>
+                    <div><strong className="text-accent block text-xs uppercase">Hostel & Campus Facilities</strong>{selectedCollegeModal.hostel} • {selectedCollegeModal.amenities}</div>
+                    <div><strong className="text-accent block text-xs uppercase">Admission Process</strong>{selectedCollegeModal.admission_process}</div>
+                  </div>
+                  <div className="pt-3 border-t border-mint/15 flex justify-between items-center">
+                    <a href={selectedCollegeModal.website} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">{selectedCollegeModal.website}</a>
+                    <button
+                      onClick={() => exportAnswerPDF(selectedCollegeModal.name, `Courses: ${selectedCollegeModal.courses}
+Fees: ${selectedCollegeModal.fees}
+Cutoffs: ${selectedCollegeModal.cutoffs}
+Placements: ${selectedCollegeModal.placements}
+Hostel: ${selectedCollegeModal.hostel}`)}
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold text-xs cursor-pointer flex items-center gap-1.5"
+                    >
+                      <Download className="w-3.5 h-3.5" /> Export College Sheet
+                    </button>
+                  </div>
+                </GlassPanel>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      /* ============================================================================
+         2. SIDE-BY-SIDE COLLEGE COMPARISON (Uses Hardcoded SQLite Colleges)
+         ============================================================================ */
+      const CollegeComparisonView = ({ colleges }) => {
+        const [idA, setIdA] = useState('col-coep');
+        const [idB, setIdB] = useState('col-vjti');
+
+        const colA = colleges.find(c => c.id === idA) || colleges[0];
+        const colB = colleges.find(c => c.id === idB) || colleges[1];
+
+        const rows = colA && colB ? [
+          { label: 'City & Area', a: `${colA.area}, ${colA.city}`, b: `${colB.area}, ${colB.city}` },
+          { label: 'Accreditation & Rank', a: colA.accreditation, b: colB.accreditation },
+          { label: 'Programs Offered', a: colA.courses, b: colB.courses },
+          { label: 'Annual Tuition Fees', a: colA.fees, b: colB.fees },
+          { label: 'Cutoffs (2025–26)', a: colA.cutoffs, b: colB.cutoffs },
+          { label: 'Placements', a: colA.placements, b: colB.placements },
+          { label: 'Hostel & Amenities', a: `${colA.hostel} | ${colA.amenities}`, b: `${colB.hostel} | ${colB.amenities}` },
+          { label: 'Admission Mode', a: colA.admission_process, b: colB.admission_process },
+        ] : [];
+
+        return (
+          <div className="h-full flex flex-col p-6 overflow-y-auto">
+            <div className="mb-6">
+              <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><Scale className="w-6 h-6 text-accent" /> Side-by-Side Maharashtra College Comparison</h3>
+              <p className="text-mint/60 text-xs mt-1">Select any two verified institutes from our hardcoded database to compare fees, cutoffs, and placements.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <div>
+                <label className="text-xs text-accent font-semibold block mb-1.5">Institute A</label>
+                <select value={idA} onChange={(e) => setIdA(e.target.value)} className="w-full bg-surface border border-mint/25 rounded-xl p-3 text-mint text-sm focus:outline-none focus:border-accent">
+                  {colleges.map(c => <option key={c.id} value={c.id}>{c.name} ({c.city})</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs text-accent font-semibold block mb-1.5">Institute B</label>
+                <select value={idB} onChange={(e) => setIdB(e.target.value)} className="w-full bg-surface border border-mint/25 rounded-xl p-3 text-mint text-sm focus:outline-none focus:border-accent">
+                  {colleges.map(c => <option key={c.id} value={c.id}>{c.name} ({c.city})</option>)}
+                </select>
+              </div>
+            </div>
+
+            {colA && colB && (
+              <GlassPanel className="overflow-hidden border border-accent/30">
+                <div className="grid grid-cols-12 bg-primary/20 border-b border-mint/15 p-4 font-serif font-bold text-base">
+                  <div className="col-span-3 text-mint/70 text-xs uppercase tracking-wider flex items-center">Parameter</div>
+                  <div className="col-span-4 text-accent pr-2">{colA.name}</div>
+                  <div className="col-span-5 text-mint pl-2 border-l border-mint/15">{colB.name}</div>
+                </div>
+                <div className="divide-y divide-mint/10">
+                  {rows.map((r, i) => (
+                    <div key={i} className="grid grid-cols-12 p-4 text-sm hover:bg-surface/40">
+                      <div className="col-span-3 font-semibold text-mint/70 text-xs pr-2">{r.label}</div>
+                      <div className="col-span-4 text-mint/90 pr-3 leading-relaxed">{r.a}</div>
+                      <div className="col-span-5 text-mint/90 pl-3 border-l border-mint/10 leading-relaxed">{r.b}</div>
+                    </div>
+                  ))}
+                </div>
+              </GlassPanel>
+            )}
+          </div>
+        );
+      };
+
+      /* ============================================================================
+         3. DOCUMENT VERIFICATION VAULT (Student Upload + Admin Review Queue)
+         ============================================================================ */
+      const DocumentVaultView = ({ user }) => {
+        const [docs, setDocs] = useState([]);
+        const [summary, setSummary] = useState(null);
+        const [uploadingType, setUploadingType] = useState(null);
+        const [remarksMap, setRemarksMap] = useState({});
+
+        const fetchDocs = async () => {
+          try {
+            const url = user.role === 'advisor'
+              ? 'backend/auth.php?action=get_documents&queue=1'
+              : 'backend/auth.php?action=get_documents';
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.documents) setDocs(data.documents);
+            if (data.summary) setSummary(data.summary);
+          } catch {}
+        };
+
+        useEffect(() => { fetchDocs(); }, []);
+
+        const handleUpload = async (docType, file) => {
+          if (!file) return;
+          setUploadingType(docType);
+          const fd = new FormData();
+          fd.append('action', 'upload_document');
+          fd.append('doc_type', docType);
+          fd.append('file', file);
+          try {
+            const res = await fetch('backend/auth.php', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.error) alert(data.error);
+            else fetchDocs();
+          } catch { alert('Upload failed.'); }
+          setUploadingType(null);
+        };
+
+        const handleDelete = async (docId) => {
+          const fd = new FormData();
+          fd.append('action', 'delete_document');
+          fd.append('id', docId);
+          const res = await fetch('backend/auth.php', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data.error) alert(data.error);
+          else fetchDocs();
+        };
+
+        const handleReview = async (docId, status) => {
+          const remarks = (remarksMap[docId] || '').trim();
+          if (status === 'Rejected' && !remarks) {
+            alert('Please enter a rejection reason in the remarks field.');
+            return;
+          }
+          const fd = new FormData();
+          fd.append('action', 'review_document');
+          fd.append('id', docId);
+          fd.append('status', status);
+          fd.append('remarks', remarks);
+          const res = await fetch('backend/auth.php', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data.error) alert(data.error);
+          else fetchDocs();
+        };
+
+        const statusBadge = (status) => {
+          const map = {
+            Pending: 'bg-mint/10 text-mint/60 border-mint/20',
+            Uploaded: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+            Verified: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+            Rejected: 'bg-red-500/20 text-red-300 border-red-500/40',
+          };
+          return <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${map[status] || map.Pending}`}>{status}</span>;
+        };
+
+        return (
+          <div className="h-full flex flex-col p-6 overflow-y-auto">
+            <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2">
+                  <FileCheck2 className="w-6 h-6 text-accent" />
+                  {user.role === 'advisor' ? 'CAP Document Verification Queue' : 'CAP Document Verification Vault'}
+                </h3>
+                <p className="text-mint/60 text-xs mt-1">
+                  {user.role === 'advisor'
+                    ? 'Inspect uploaded student certificates (MIME-validated PDF/JPG/PNG) and approve or reject with remarks.'
+                    : 'Upload mandatory & category certificates (PDF/JPG/PNG, max 5 MB) for pre-CAP verification.'}
+                </p>
+              </div>
+              {summary && (
+                <GlassPanel className="px-4 py-2.5 border border-accent/30 flex items-center gap-4 text-xs">
+                  <div><span className="text-mint/60">Mandatory Verified:</span> <strong className="text-accent">{summary.required_verified}/{summary.required_total}</strong></div>
+                  <div><span className="text-mint/60">Under Review:</span> <strong className="text-amber-300">{summary.uploaded}</strong></div>
+                </GlassPanel>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {docs.length === 0 && user.role === 'advisor' ? (
+                <p className="text-mint/50 col-span-2 text-center py-12">No student documents uploaded yet.</p>
+              ) : (
+                docs.map(doc => (
+                  <GlassPanel key={doc.id} className="p-4 border border-mint/15 flex flex-col justify-between gap-3">
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="font-semibold text-mint text-sm">{doc.label}</h4>
+                          {doc.is_required ? <span className="text-[10px] px-2 py-0.5 rounded bg-primary/20 text-accent font-medium">Required</span> : <span className="text-[10px] px-2 py-0.5 rounded bg-mint/10 text-mint/50">Optional</span>}
+                        </div>
+                        {user.role === 'advisor' && (
+                          <p className="text-xs text-accent mt-1">Student: {doc.student_name} ({doc.student_email})</p>
+                        )}
+                        {doc.has_file && (
+                          <p className="text-xs text-mint/60 mt-1 flex items-center gap-1.5">
+                            <FileText className="w-3.5 h-3.5 text-accent" /> {doc.original_name} ({Math.round((doc.file_size || 0)/1024)} KB)
+                          </p>
+                        )}
+                        {doc.advisor_remarks && (
+                          <p className="text-xs text-red-300 mt-1.5 bg-red-500/10 border border-red-500/20 rounded-lg px-2.5 py-1">
+                            Admin Remarks: {doc.advisor_remarks}
+                          </p>
+                        )}
+                      </div>
+                      {statusBadge(doc.status)}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-mint/10">
+                      {doc.has_file ? (
+                        <a href={`backend/auth.php?action=download_document&id=${doc.id}`} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline flex items-center gap-1">
+                          <Eye className="w-3.5 h-3.5" /> Preview File
+                        </a>
+                      ) : <span className="text-xs text-mint/40">No file uploaded</span>}
+
+                      {user.role !== 'advisor' ? (
+                        <div className="flex items-center gap-2">
+                          {doc.status !== 'Verified' && (
+                            <label className="px-3 py-1.5 rounded-lg bg-primary/20 border border-primary/40 text-accent text-xs font-medium hover:bg-primary/35 cursor-pointer flex items-center gap-1.5">
+                              <Upload className="w-3.5 h-3.5" />
+                              {uploadingType === doc.doc_type ? 'Uploading...' : (doc.has_file ? 'Replace' : 'Upload')}
+                              <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={(e) => handleUpload(doc.doc_type, e.target.files[0])} />
+                            </label>
+                          )}
+                          {doc.has_file && doc.status !== 'Verified' && (
+                            <button onClick={() => handleDelete(doc.id)} className="p-1.5 rounded-lg bg-red-500/15 text-red-300 hover:bg-red-500/25 cursor-pointer" title="Remove file">
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+                          <input
+                            type="text"
+                            placeholder="Remarks (if rejecting)..."
+                            value={remarksMap[doc.id] || ''}
+                            onChange={(e) => setRemarksMap({ ...remarksMap, [doc.id]: e.target.value })}
+                            className="bg-appbg border border-mint/20 rounded-lg px-2.5 py-1 text-xs text-mint flex-1"
+                          />
+                          <button onClick={() => handleReview(doc.id, 'Verified')} className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold hover:bg-emerald-500/30 cursor-pointer flex items-center gap-1">
+                            <CheckCircle className="w-3.5 h-3.5" /> Verify
+                          </button>
+                          <button onClick={() => handleReview(doc.id, 'Rejected')} className="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 border border-red-500/40 text-xs font-semibold hover:bg-red-500/30 cursor-pointer flex items-center gap-1">
+                            <XCircle className="w-3.5 h-3.5" /> Reject
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </GlassPanel>
+                ))
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      /* ============================================================================
+         4. INTERACTIVE CAMPUS MAP (Plots all 15 Hardcoded Maharashtra Colleges)
+         ============================================================================ */
+      const CampusMapView = ({ colleges }) => {
+        const mapInstanceRef = useRef(null);
+        const routingControlRef = useRef(null);
+        const [selectedCollege, setSelectedCollege] = useState(null);
+        const [userCoords, setUserCoords] = useState(null);
+
+        useEffect(() => {
+          if (!mapInstanceRef.current && colleges.length > 0) {
+            const map = L.map('campus-map').setView([18.95, 73.85], 7);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+            colleges.forEach(c => {
+              if (c.lat && c.lng) {
+                const marker = L.marker([c.lat, c.lng]).addTo(map).bindPopup(`<b>${c.name}</b><br/>${c.area}, ${c.city}`);
+                marker.on('click', () => setSelectedCollege(c));
+              }
+            });
+            mapInstanceRef.current = map;
+            setTimeout(() => map.invalidateSize(), 250);
+          }
+        }, [colleges]);
+
+        const locateUser = () => {
+          if (!navigator.geolocation) return alert("Geolocation is not supported.");
+          navigator.geolocation.getCurrentPosition((pos) => {
+            const { latitude: lat, longitude: lng } = pos.coords;
+            setUserCoords([lat, lng]);
+            mapInstanceRef.current.setView([lat, lng], 12);
+            L.circleMarker([lat, lng], { radius: 10, color: '#62DFD6', fillColor: '#07A3B2', fillOpacity: 0.9 }).addTo(mapInstanceRef.current).bindPopup("<b>You are here</b>").openPopup();
+          }, () => alert("Unable to retrieve your location."));
+        };
+
+        const startNavigation = (college) => {
+          if (!userCoords) return alert("Please click 'Locate Me' first!");
+          if (routingControlRef.current) mapInstanceRef.current.removeControl(routingControlRef.current);
+          routingControlRef.current = L.Routing.control({
+            waypoints: [L.latLng(userCoords[0], userCoords[1]), L.latLng(college.lat, college.lng)],
+            routeWhileDragging: false,
+            lineOptions: { styles: [{ color: '#07A3B2', weight: 6, opacity: 0.8 }] }
+          }).addTo(mapInstanceRef.current);
+        };
+
+        return (
+          <div className="h-full flex flex-col p-6 overflow-y-auto">
+            <div className="mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><MapIcon className="w-6 h-6 text-accent" /> Maharashtra Campus Map & Routing</h3>
+                <p className="text-mint/60 text-xs mt-1">Click any pinned Maharashtra college to view details and calculate turn-by-turn distance from your location.</p>
+              </div>
+              <button onClick={locateUser} className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap"><Navigation className="w-4 h-4" /> Locate Me</button>
+            </div>
+            <div className="flex-1 min-h-[450px] rounded-2xl overflow-hidden border border-mint/20 shadow-2xl relative flex flex-col md:flex-row">
+              <div id="campus-map" className="w-full h-full flex-1 z-10" />
+              {selectedCollege && (
+                <div className="absolute bottom-4 right-4 z-20 w-80 bg-surface/95 backdrop-blur-xl border border-accent/40 rounded-2xl p-4 shadow-2xl space-y-2.5">
+                  <div className="flex justify-between items-center"><h4 className="font-serif font-bold text-mint text-base">{selectedCollege.name}</h4><button onClick={()=>setSelectedCollege(null)} className="text-mint/50 hover:text-mint cursor-pointer"><X className="w-4 h-4" /></button></div>
+                  <p className="text-xs text-mint/75">{selectedCollege.summary}</p>
+                  <p className="text-[11px] text-accent">{selectedCollege.fees.split(';')[0]}</p>
+                  <button onClick={()=>startNavigation(selectedCollege)} className="w-full py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md"><Navigation className="w-3.5 h-3.5" /> Navigate from My Location</button>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      /* ============================================================================
+         5. KANBAN APPLICATION TRACKER
+         ============================================================================ */
+      const ApplicationKanbanView = ({ user, colleges }) => {
+        const [apps, setApps] = useState([]);
+        const [newCollege, setNewCollege] = useState('');
+        const columns = ['Shortlisted', 'Applied', 'Document Verification', 'Confirmed'];
+
+        const fetchApps = async () => {
+          try {
+            const res = await fetch(`backend/auth.php?action=get_applications&student_id=${user.id}`);
+            const data = await res.json();
+            if (data.applications) setApps(data.applications);
+          } catch {}
+        };
+        useEffect(() => { fetchApps(); }, []);
+
+        const addApplication = async (e) => {
+          e.preventDefault();
+          if (!newCollege.trim()) return;
+          const fd = new FormData();
+          fd.append('action', 'save_application');
+          fd.append('college_name', newCollege.trim());
+          fd.append('status', 'Shortlisted');
+          await fetch('backend/auth.php', { method: 'POST', body: fd });
+          setNewCollege('');
+          fetchApps();
+        };
+
+        const updateStatus = async (id, college_name, newStatus) => {
+          const fd = new FormData();
+          fd.append('action', 'save_application');
+          fd.append('id', id);
+          fd.append('college_name', college_name);
+          fd.append('status', newStatus);
+          await fetch('backend/auth.php', { method: 'POST', body: fd });
+          fetchApps();
+        };
+
+        const deleteApp = async (id) => {
+          const fd = new FormData();
+          fd.append('action', 'delete_application');
+          fd.append('id', id);
+          await fetch('backend/auth.php', { method: 'POST', body: fd });
+          fetchApps();
+        };
+
+        return (
+          <div className="h-full flex flex-col p-6 overflow-y-auto">
+            <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><Kanban className="w-6 h-6 text-accent" /> CAP Round Application Tracker</h3>
+                <p className="text-mint/60 text-xs">Track your shortlisted Maharashtra colleges from CAP Option Form to Seat Confirmation.</p>
+              </div>
+              <form onSubmit={addApplication} className="flex gap-2 w-full md:w-auto">
+                <input list="maharashtra-colleges-list" type="text" value={newCollege} onChange={(e)=>setNewCollege(e.target.value)} placeholder="Select or type college..." className="bg-surface border border-mint/20 rounded-xl px-4 py-2 text-sm text-mint focus:outline-none focus:border-accent" />
+                <datalist id="maharashtra-colleges-list">
+                  {colleges.map(c => <option key={c.id} value={c.name} />)}
+                </datalist>
+                <button type="submit" className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-accent text-appbg font-bold text-sm cursor-pointer"><Plus className="w-4 h-4" /></button>
+              </form>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 flex-1">
+              {columns.map(col => (
+                <GlassPanel key={col} className="p-4 flex flex-col h-full min-h-[350px]">
+                  <h4 className="font-serif font-bold text-accent text-sm mb-3 pb-2 border-b border-mint/10 flex justify-between items-center">
+                    {col} <span className="bg-surface px-2 py-0.5 rounded-full text-xs">{apps.filter(a => a.status === col).length}</span>
+                  </h4>
+                  <div className="space-y-3 flex-1 overflow-y-auto">
+                    {apps.filter(a => a.status === col).map(app => (
+                      <div key={app.id} className="bg-surface/80 border border-mint/15 rounded-xl p-3 shadow-md space-y-2">
+                        <div className="font-medium text-mint text-sm">{app.college_name}</div>
+                        <div className="flex justify-between items-center pt-2 border-t border-mint/10">
+                          <select value={app.status} onChange={(e)=>updateStatus(app.id, app.college_name, e.target.value)} className="bg-appbg border border-mint/20 rounded-lg text-xs text-mint p-1 focus:outline-none">
+                            {columns.map(c => <option key={c} value={c}>{c}</option>)}
+                          </select>
+                          <button onClick={()=>deleteApp(app.id)} className="text-red-400 hover:text-red-300 p-1 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </GlassPanel>
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      /* ============================================================================
+         6. ADMIN ANALYTICS OVERVIEW
+         ============================================================================ */
+      const AdminAnalyticsView = () => {
+        const [stats, setStats] = useState(null);
+        useEffect(() => {
+          fetch('backend/auth.php?action=get_admin_stats')
+            .then(r => r.json())
+            .then(d => { if (!d.error) setStats(d); })
+            .catch(() => {});
+        }, []);
+
+        return (
+          <div className="h-full flex flex-col p-6 overflow-y-auto">
+            <div className="mb-6">
+              <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><BarChart3 className="w-6 h-6 text-accent" /> Department Analytics & Live Database Telemetry</h3>
+              <p className="text-mint/60 text-xs">Real-time SQLite metrics across students, tickets, CAP applications, and document verification.</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
+              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Registered Students</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? stats.students : '—'}</div><div className="text-emerald-400 text-xs mt-1">Active SQLite user accounts</div></GlassPanel>
+              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Support Inquiries</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? `${stats.resolved_tickets} / ${stats.total_tickets}` : '—'}</div><div className="text-emerald-400 text-xs mt-1">Resolved vs Total Tickets</div></GlassPanel>
+              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Documents Awaiting Review</div><div className="text-3xl font-serif font-bold text-amber-300 mt-2">{stats ? stats.pending_docs : '—'}</div><div className="text-mint/60 text-xs mt-1">{stats ? `${stats.verified_docs} verified so far` : ''}</div></GlassPanel>
+              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">CAP Applications Tracked</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? stats.total_apps : '—'}</div><div className="text-mint/60 text-xs mt-1">Across student Kanban boards</div></GlassPanel>
+              <GlassPanel className="p-6 border border-accent/30"><div className="text-mint/60 text-xs uppercase">Hardcoded Colleges Loaded</div><div className="text-3xl font-serif font-bold text-accent mt-2">{stats ? stats.total_colleges : '—'}</div><div className="text-emerald-400 text-xs mt-1">Verified Maharashtra dataset</div></GlassPanel>
+            </div>
+          </div>
+        );
+      };
+
+      /* ============================================================================
+         7. SUPPORT TICKET HELPDESK
+         ============================================================================ */
+      const TicketList = ({ user }) => {
+        const [tickets, setTickets] = useState([]);
+        const [expandedTicketId, setExpandedTicketId] = useState(null);
+        const [chatInputText, setChatInputText] = useState('');
+
+        const fetchTickets = async () => {
+          try {
+            const res = await fetch('backend/auth.php?action=get_tickets');
+            const data = await res.json();
+            if (data.tickets) setTickets(data.tickets);
+          } catch {}
+        };
+
+        useEffect(() => {
+          fetchTickets();
+          const interval = setInterval(fetchTickets, 4000); 
+          return () => clearInterval(interval);
+        }, []);
+
+        const createNewTicket = async () => {
+          const subject = prompt("What is your inquiry for the Department Admin?");
+          if (!subject || !subject.trim()) return;
+          const fd = new FormData();
+          fd.append('action', 'create_ticket');
+          fd.append('subject', subject.trim());
+          const res = await fetch('backend/auth.php', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data.success) fetchTickets();
+          else alert(data.error || "Failed to create ticket.");
+        };
+
+        const handleSendChatMessage = async (ticketId, isResolvedUpdate = false) => {
+          if (!chatInputText.trim() && !isResolvedUpdate) return;
+          const fd = new FormData(); 
+          fd.append('action', 'send_ticket_message'); 
+          fd.append('ticket_id', ticketId);
+          if (!isResolvedUpdate) fd.append('message', chatInputText.trim());
+          if (isResolvedUpdate) fd.append('status', 'Resolved');
+          const res = await fetch('backend/auth.php', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data.success) { setChatInputText(''); fetchTickets(); }
+          else alert(data.error || "Failed to send message.");
+        };
+
+        return (
+          <div className="h-full flex flex-col relative">
+            <div className="p-6 border-b border-mint/15 bg-surface/60 backdrop-blur-md flex justify-between items-center">
+              <div>
+                <h3 className="text-2xl font-serif font-bold text-mint flex items-center gap-2"><Ticket className="w-6 h-6 text-accent" /> Escalations & Counselor Helpdesk</h3>
+                <div className="flex items-center gap-2 mt-1">
+                  <CircleDot className="w-3 h-3 text-emerald-400 animate-pulse" />
+                  <p className="text-mint/60 text-xs">{user.role === 'advisor' ? 'Department Admin Helpdesk Active' : 'Counselors Online'}</p>
+                </div>
+              </div>
+              {user.role === 'student' && (
+                <button onClick={createNewTicket} className="px-4 py-2 rounded-xl bg-primary/20 border border-primary/50 text-accent text-sm flex items-center gap-2 hover:bg-primary/40 cursor-pointer">
+                  <Headphones className="w-4 h-4" /> New Ticket
+                </button>
+              )}
+            </div>
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              {tickets.length === 0 ? (
+                <p className="text-mint/50 text-center py-12">No support inquiries found.</p>
+              ) : (
+                tickets.map((ticket) => {
+                  const isExpanded = expandedTicketId === ticket.id;
+                  let messagesArr = [];
+                  try { messagesArr = JSON.parse(ticket.messages || '[]'); } catch {}
+
+                  return (
+                    <GlassPanel key={ticket.id} className="flex flex-col transition-all border-l-4 border-l-transparent hover:border-l-accent overflow-hidden">
+                      <div onClick={() => setExpandedTicketId(isExpanded ? null : ticket.id)} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-surface/40">
+                        <div className="flex items-start gap-4">
+                          <div className={`p-3 rounded-xl border ${ticket.status === 'Resolved' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-primary/20 text-accent border-primary/30'}`}>
+                            <Clock className="w-6 h-6" />
+                          </div>
+                          <div>
+                            <h4 className="text-mint font-medium text-lg flex items-center gap-2">
+                              {ticket.subject}
+                              {messagesArr.length > 1 && <span className="text-[10px] bg-accent/20 text-accent px-2 py-0.5 rounded-full font-sans font-semibold">{messagesArr.length} msgs</span>}
+                            </h4>
+                            <p className="text-mint/40 text-xs mt-1 font-mono">
+                              ID: {ticket.id} {ticket.student_name ? `• Student: ${ticket.student_name}` : ''} &bull; {ticket.created_at}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${ticket.status === 'Resolved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-primary/20 text-accent'}`}>{ticket.status}</span>
+                          <button className="text-mint/50 hover:text-mint p-1">{isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}</button>
+                        </div>
+                      </div>
+
+                      {isExpanded && (
+                        <div className="border-t border-mint/10 bg-appbg/30 flex flex-col max-h-[400px]">
+                          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                            {messagesArr.map((msg, i) => (
+                              <div key={i} className={`flex ${msg.sender === user.role ? 'justify-end' : 'justify-start'}`}>
+                                <div className={`max-w-[80%] rounded-xl p-3 ${msg.sender === user.role ? 'bg-primary/30 border border-primary/50 text-mint' : 'bg-surface border border-mint/20 text-mint'}`}>
+                                  <div className="text-xs text-accent font-semibold mb-1">{msg.sender === 'advisor' ? 'Department Admin' : 'Student'}</div>
+                                  <div className="text-sm whitespace-pre-wrap">{msg.text}</div>
+                                  <div className="text-[9px] text-mint/40 mt-1 text-right">{msg.time}</div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          {ticket.status !== 'Resolved' && (
+                            <div className="p-3 border-t border-mint/10 flex gap-2 items-center bg-surface/50">
+                              <input type="text" value={chatInputText} onChange={(e) => setChatInputText(e.target.value)} placeholder="Type a message..." onKeyDown={(e) => { if(e.key === 'Enter') handleSendChatMessage(ticket.id); }} className="flex-1 bg-appbg border border-mint/20 rounded-full py-2.5 px-4 text-sm text-mint focus:outline-none focus:border-accent" />
+                              <button onClick={() => handleSendChatMessage(ticket.id)} className="p-2.5 rounded-full bg-accent text-appbg hover:opacity-90 cursor-pointer"><Send className="w-4 h-4 ml-0.5" /></button>
+                              {user.role === 'advisor' && (
+                                <button onClick={() => handleSendChatMessage(ticket.id, true)} className="px-3 py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 cursor-pointer">Close Ticket</button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </GlassPanel>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      const DashboardScreen = ({ user, onLogout }) => {
+        const [activeTab, setActiveTab] = useState(user.role === 'advisor' ? 'analytics' : 'qa');
+        const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+        const [colleges, setColleges] = useState([]);
+
+        useEffect(() => {
+          fetch('backend/auth.php?action=get_colleges')
+            .then(r => r.json())
+            .then(d => { if (d.colleges) setColleges(d.colleges); })
+            .catch(() => {});
+        }, []);
+
+        const navBtn = (id, icon, label) => (
+          <button onClick={() => { setActiveTab(id); setIsMobileMenuOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === id ? 'bg-primary/20 text-mint shadow-sm border border-accent/40 font-medium' : 'text-mint/60 hover:bg-mint/5 hover:text-mint'} cursor-pointer`}>
+            {React.cloneElement(icon, { className: `w-5 h-5 ${activeTab === id ? 'text-accent' : ''}` })}
+            <span className="font-medium">{label}</span>
+          </button>
+        );
+
+        return (
+          <div className="min-h-screen p-4 md:p-8 flex items-center justify-center z-10 relative">
+            <GlassPanel className="w-full max-w-[1400px] h-[90vh] flex flex-col md:flex-row overflow-hidden border border-mint/20">
+              <div className={`absolute md:relative z-50 md:z-0 w-64 h-full bg-surface/95 backdrop-blur-2xl border-r border-mint/15 flex flex-col transition-transform duration-300 transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+                <div className="p-6 flex items-center gap-3 border-b border-mint/15"><div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-surface border border-mint/25 flex items-center justify-center shadow-lg"><GraduationCap className="text-accent w-6 h-6" /></div><span className="text-xl font-serif font-bold tracking-wide text-mint">CampusAssist</span></div>
+                <div className="px-4 py-4">
+                  <div className="text-xs font-semibold text-mint/40 uppercase tracking-wider mb-2 px-2">Navigation</div>
+                  <nav className="space-y-1.5">
+                    {user.role !== 'advisor' ? (
+                      <>
+                        {navBtn('qa', <BookOpen />, 'Admissions Q&A')}
+                        {navBtn('compare', <Scale />, 'Compare Colleges')}
+                        {navBtn('docs', <FileCheck2 />, 'Document Vault')}
+                        {navBtn('map', <MapIcon />, 'Campus Map')}
+                        {navBtn('kanban', <Kanban />, 'CAP Applications')}
+                      </>
+                    ) : (
+                      <>
+                        {navBtn('analytics', <BarChart3 />, 'Analytics Overview')}
+                        {navBtn('docs', <FileCheck2 />, 'Verify Documents')}
+                      </>
+                    )}
+                    {navBtn('tickets', <Ticket />, user.role === 'advisor' ? 'Support Tickets' : 'Helpdesk')}
+                  </nav>
+                </div>
+                <div className="mt-auto p-6 border-t border-mint/15 bg-appbg/50">
+                  <div onClick={() => { setActiveTab('profile'); setIsMobileMenuOpen(false); }} className="flex items-center gap-3 mb-6 p-2 rounded-xl hover:bg-mint/10 transition-colors cursor-pointer group">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-accent to-primary p-[2px]"><div className="w-full h-full bg-appbg rounded-full flex items-center justify-center"><User className="w-5 h-5 text-mint/80" /></div></div>
+                    <div className="flex flex-col overflow-hidden text-left"><span className="text-sm font-medium text-mint truncate">{user.name}</span><span className="text-xs text-accent truncate capitalize">{user.role === 'advisor' ? 'Department Admin' : 'Student'}</span></div>
+                  </div>
+                  <button onClick={onLogout} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-red-500/15 text-red-300 hover:bg-red-500/25 font-medium text-sm border border-red-500/30 transition-all cursor-pointer"><LogOut className="w-4 h-4" /> Secure Sign Out</button>
+                </div>
+              </div>
+
+              <div className="flex-1 h-full relative overflow-hidden bg-appbg/40 flex flex-col">
+                <div className="md:hidden flex items-center justify-between p-4 border-b border-mint/15 bg-surface/80">
+                  <span className="font-bold font-serif text-mint">CampusAssist</span>
+                  <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-mint cursor-pointer">{isMobileMenuOpen ? <X /> : <Menu />}</button>
+                </div>
+
+                <div className="flex-1 overflow-hidden">
+                  {activeTab === 'qa' && user.role !== 'advisor' && <HardcodedKnowledgePortal colleges={colleges} />}
+                  {activeTab === 'docs' && <DocumentVaultView user={user} />}
+                  {activeTab === 'compare' && user.role !== 'advisor' && <CollegeComparisonView colleges={colleges} />}
+                  {activeTab === 'map' && user.role !== 'advisor' && <CampusMapView colleges={colleges} />}
+                  {activeTab === 'kanban' && user.role !== 'advisor' && <ApplicationKanbanView user={user} colleges={colleges} />}
+                  {activeTab === 'analytics' && user.role === 'advisor' && <AdminAnalyticsView />}
+                  {activeTab === 'tickets' && <TicketList user={user} />}
+                  {activeTab === 'profile' && (
+                    <div className="p-8 h-full overflow-y-auto">
+                      <h2 className="text-3xl font-serif font-bold text-mint mb-6">User Profile</h2>
+                      <GlassPanel className="p-8 max-w-2xl border border-accent/40">
+                        <div className="space-y-6">
+                          <div><label className="text-mint/50 text-sm font-medium">User ID</label><p className="text-accent font-mono text-sm">{user.id}</p></div>
+                          <div><label className="text-mint/50 text-sm font-medium">Full Name</label><p className="text-mint text-lg">{user.name}</p></div>
+                          <div><label className="text-mint/50 text-sm font-medium">Email</label><p className="text-mint text-lg">{user.email}</p></div>
+                          <div><label className="text-mint/50 text-sm font-medium">Role</label><p className="text-mint text-lg capitalize">{user.role === 'advisor' ? 'Department Admin' : 'Student'}</p></div>
+                        </div>
+                      </GlassPanel>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </GlassPanel>
+          </div>
+        );
+      };
+
+      function App() {
+        const [currentUser, setCurrentUser] = useState(null);
+
+        useEffect(() => {
+          fetch('backend/auth.php?action=session')
+            .then(r => r.json())
+            .then(d => { if (d.authenticated && d.user) setCurrentUser(d.user); })
+            .catch(() => {});
+        }, []);
+
+        const handleLogout = async () => {
+          await fetch('backend/auth.php?action=logout').catch(() => {});
+          setCurrentUser(null);
+        };
+
+        return (
+          <div className="min-h-screen text-mint font-sans selection:bg-primary/50 relative z-0">
+            <CursorTrackingBackground isAuthScreen={currentUser === null} />
+            {currentUser ? <DashboardScreen user={currentUser} onLogout={handleLogout} /> : <AuthScreen onLogin={setCurrentUser} />}
+          </div>
+        );
+      }
+      const root = createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
